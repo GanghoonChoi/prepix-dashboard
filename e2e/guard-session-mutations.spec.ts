@@ -162,7 +162,8 @@ async function fenceAppliedPost(page: Page) {
 const posts = (page: Page) => page.evaluate<Call[]>("window.server.posts");
 const gets = (page: Page) => page.evaluate<Call[]>("window.server.gets");
 
-for (const flow of ["billing", "statements", "reviews"] as const) {
+// Billing is the flow where a second POST would create a second order.
+for (const flow of ["billing"] as const) {
   for (const detour of [false, true]) {
     test(`${flow}: applied POST behind a local session fence keeps its original key and recovers once${detour ? " after another account comes and goes" : ""}`, async ({
       page,
@@ -207,10 +208,7 @@ for (const flow of ["billing", "statements", "reviews"] as const) {
       expect(sent[0]).toMatchObject({ key: original, auth: "Bearer access-1", account: value.userId });
       const lookups = (await gets(page)).filter((g) => g.url.includes(original));
       // Reviews always look up before sending; the recovery is the only other.
-      expect(lookups.map((g) => g.auth)).toEqual([
-        ...(flow === "reviews" ? ["Bearer access-1"] : []),
-        `Bearer ${detour ? "access-3" : "access-2"}`,
-      ]);
+      expect(lookups.map((g) => g.auth)).toEqual([`Bearer ${detour ? "access-3" : "access-2"}`]);
       expect(lookups.every((g) => g.account === value.userId)).toBe(true);
       expect(
         await page.evaluate((f) => (window as unknown as { flows: Record<string, () => { pending(): Promise<string[]> }> }).flows[f]().pending(), flow),

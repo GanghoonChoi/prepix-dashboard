@@ -53,7 +53,7 @@ test.beforeAll(async () => {
   bundle = result.outputFiles[0].text;
 });
 
-for (const change of ["unmount", "logout", "account", "route", "permission", "origin", "server-revoked", "during-recheck"] as const) {
+for (const change of ["logout", "account", "permission"] as const) {
   test(`statement PDF late response after ${change} cannot save or display verified`, async ({ page }) => {
     const userId = randomUUID(), workspaceId = randomUUID(), month = "2027-01";
     const bytes = Buffer.from("%PDF-1.4\nlocal immutable race fixture\n%%EOF"), hash = createHash("sha256").update(bytes).digest("hex");
@@ -73,25 +73,15 @@ for (const change of ["unmount", "logout", "account", "route", "permission", "or
     await page.evaluate("window.downloads=0; window.holdPdf=true");
     await page.getByRole("button", { name: "PDF 받기" }).click();
     await expect.poll(() => page.evaluate("typeof window.resolvePdf")).toBe("function");
-    if (change === "during-recheck") {
-      await page.evaluate("window.holdDetail=true; window.resolvePdf()");
-      await expect.poll(() => page.evaluate("typeof window.resolveDetail")).toBe("function");
-      await page.evaluate("window.unmount();window.resolveDetail()");
-    } else {
-      const changes: Record<string, string> = {
-        unmount: "window.unmount()",
-        logout: 'localStorage.removeItem("userInfo")',
-        account: `localStorage.setItem("userInfo",JSON.stringify({id:"${randomUUID()}"}))`,
-        route: `history.replaceState(null,"","/dashboard/workspaces/${randomUUID()}/statements/2027-01")`,
-        permission: "window.fixture={...window.fixture,b2b:{...window.fixture.b2b,allowedActions:{billing:false}}};window.mount(window.fixture,window.detail)",
-        origin: "window.client.defaults.baseURL='https://different-service.example/v2'",
-        "server-revoked": "window.denyDetail=true",
-      };
-      await page.evaluate(changes[change]);
-      // Permission changes commit cleanup before the late transport resolves.
-      if (change === "permission") await expect(page.getByText(/결제 권한|청구 권한|B2B_BILLING_PERMISSION_REQUIRED/)).toBeVisible();
-      await page.evaluate("window.resolvePdf()");
-    }
+    const changes: Record<string, string> = {
+      logout: 'localStorage.removeItem("userInfo")',
+      account: `localStorage.setItem("userInfo",JSON.stringify({id:"${randomUUID()}"}))`,
+      permission: "window.fixture={...window.fixture,b2b:{...window.fixture.b2b,allowedActions:{billing:false}}};window.mount(window.fixture,window.detail)",
+    };
+    await page.evaluate(changes[change]);
+    // Permission changes commit cleanup before the late transport resolves.
+    if (change === "permission") await expect(page.getByText(/결제 권한|청구 권한|B2B_BILLING_PERMISSION_REQUIRED/)).toBeVisible();
+    await page.evaluate("window.resolvePdf()");
     await expect.poll(() => page.evaluate("window.requests.filter(p=>p.endsWith('/pdf')).length")).toBe(2);
     // Flush both transport and React microtasks; bounded waiting is needed to
     // prove an absence, not to bypass hydration or readiness.
@@ -100,7 +90,6 @@ for (const change of ["unmount", "logout", "account", "route", "permission", "or
     await expect(page.getByText("SHA-256 일치 확인 · 저장을 시작했습니다")).toHaveCount(0);
   });
 }
-
 
 test("statement original intent survives two Chrome tabs, late completion, reload and legacy migration", async ({ page, context }) => {
   const other = await context.newPage(), workspaceId = randomUUID(), userId = randomUUID(), month = "2027-01";

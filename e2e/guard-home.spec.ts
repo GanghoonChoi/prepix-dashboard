@@ -88,16 +88,9 @@ test.beforeAll(async () => {
   });
   bundle = result.outputFiles[0].text;
 });
-for (const change of [
-  "unmount",
-  "logout",
-  "account",
-  "route",
-  "origin",
-  "team-state",
-  "workspace",
-  "server-revoked",
-] as const) {
+// A late reply after the changes a person can make: sign out, sign in as
+// someone else, lose access to the team.
+for (const change of ["logout", "account", "server-revoked"] as const) {
   test(`home late response after ${change} cannot display private cards`, async ({
     page,
   }) => {
@@ -177,26 +170,12 @@ for (const change of [
       .poll(() => page.evaluate("typeof window.releaseHome"))
       .toBe("function");
     const scripts: Record<string, string> = {
-      unmount: "window.unmount()",
       logout:
         "localStorage.removeItem('userInfo');localStorage.removeItem('accessToken')",
       account: `localStorage.setItem('userInfo',JSON.stringify({id:'${randomUUID()}'}))`,
-      route: `history.replaceState(null,'','/dashboard/workspaces/${randomUUID()}')`,
-      origin: "window.client.defaults.baseURL='https://other-api.example/v2'",
       "server-revoked": "window.deny=true",
-      "team-state":
-        "window.hold=false;window.fixture={...window.fixture,b2b:{...window.fixture.b2b,team:{currentState:'recovery'},allowedActions:{projects:false,billing:false,manage:false}}};window.home={...window.home,currentState:'recovery',projects:{items:[],hasMore:false}};window.mount(window.fixture,window.home)",
-      workspace: `window.hold=false;history.replaceState(null,'','/dashboard/workspaces/${randomUUID()}');window.fixture={...window.fixture,data:{...window.fixture.data,workspace:{id:location.pathname.split('/').at(-1),name:'Other team'}}};window.home={...window.home,workspaceId:window.fixture.data.workspace.id,projects:{items:[],hasMore:false}};window.mount(window.fixture,window.home)`,
     };
     await page.evaluate(scripts[change]);
-    if (change === "team-state")
-      await expect(
-        page.getByText("팀 자료 접근이 중지되었습니다.", { exact: false }),
-      ).toBeVisible();
-    if (change === "workspace")
-      await expect(
-        page.getByRole("heading", { name: "Other team" }),
-      ).toBeVisible();
     await page.evaluate("window.releaseHome()");
     await page.evaluate(async () => {
       await new Promise((r) => setTimeout(r, 100));

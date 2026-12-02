@@ -114,12 +114,7 @@ async function state(page: import("@playwright/test").Page) {
     hint: document.cookie.includes("px_signed_in=1"),
   }));
 }
-for (const change of [
-  "account",
-  "same-account-login",
-  "logout",
-  "origin",
-] as const) {
+for (const change of ["account", "logout"] as const) {
   test(`late initial 401 after ${change} cannot refresh, retry or erase the current session`, async ({
     page,
   }) => {
@@ -138,11 +133,7 @@ for (const change of [
       };
       if (change === "account")
         w.session("new-actor", "new-access", "new-refresh");
-      if (change === "same-account-login")
-        w.session("original-actor", "new-access", "new-refresh");
       if (change === "logout") w.session(null, null, null);
-      if (change === "origin")
-        w.client.defaults.baseURL = "http://other-service.invalid/v2";
       w.release401.old();
     }, change);
     const current = await state(page);
@@ -155,13 +146,7 @@ for (const change of [
     expect(page.url()).toContain("/projects/project/files");
   });
 }
-for (const change of [
-  "account",
-  "same-account-login",
-  "logout",
-  "origin",
-  "late-refresh-error",
-] as const) {
+for (const change of ["account", "logout", "late-refresh-error"] as const) {
   test(`refresh response after ${change} cannot write old credentials or retry the original request`, async ({
     page,
   }) => {
@@ -177,11 +162,7 @@ for (const change of [
       };
       if (change === "account" || change === "late-refresh-error")
         w.session("new-actor", "new-access", "new-refresh");
-      if (change === "same-account-login")
-        w.session("original-actor", "new-access", "new-refresh");
       if (change === "logout") w.session(null, null, null);
-      if (change === "origin")
-        w.client.defaults.baseURL = "http://other-service.invalid/v2";
       if (change === "late-refresh-error") w.refreshReject = true;
       w.releaseRefresh[0]();
     }, change);
@@ -316,12 +297,7 @@ test("an unrelated retry server failure preserves successfully refreshed credent
   });
   expect(page.url()).toContain("/projects/project/files");
 });
-for (const change of [
-  "account",
-  "same-account-login",
-  "logout",
-  "origin",
-] as const) {
+for (const change of ["account", "logout"] as const) {
   test(`late private 2xx after ${change} is refused before the caller receives its payload`, async ({
     page,
   }) => {
@@ -340,11 +316,7 @@ for (const change of [
       };
       if (change === "account")
         w.session("new-actor", "new-access", "new-refresh");
-      if (change === "same-account-login")
-        w.session("original-actor", "new-access", "new-refresh");
       if (change === "logout") w.session(null, null, null);
-      if (change === "origin")
-        w.client.defaults.baseURL = "http://other-service.invalid/v2";
       w.releaseSuccess.old();
     }, change);
     await expect

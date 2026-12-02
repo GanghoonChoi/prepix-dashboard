@@ -66,6 +66,20 @@ export async function team(request: APIRequestContext, owner: Account, name = `�
   return (await created.json()).data.workspace.id as string;
 }
 
+/**
+ * A team enrolled in Business but not paid for: what `team()` gives in the
+ * default harness mode, which makes plain teams.
+ */
+export async function enrolledTeam(request: APIRequestContext, owner: Account, name?: string) {
+  const id = await team(request, owner, name);
+  const enrolled = await request.post(`${api}/v2/workspaces/${id}/b2b/enroll`, {
+    headers: owner.headers,
+    data: { revision: 0, requestKey: randomUUID(), reason: "e2e" },
+  });
+  expect(enrolled.status(), await enrolled.text()).toBe(201);
+  return id;
+}
+
 /** A team with its first month bought (no card: the fixture applies the period). */
 export async function paidTeam(request: APIRequestContext, owner: Account, name?: string) {
   const id = await team(request, owner, name);
@@ -186,3 +200,18 @@ export async function videoReady(page: Page) {
     )
     .toBeGreaterThanOrEqual(2);
 }
+
+/** A titled card on the plan page. */
+export const section = (page: Page, title: string) =>
+  page.locator("section", { has: page.getByRole("heading", { name: title, exact: true }) });
+
+/** Business details for invoices, valid for the harness. */
+export const buyer = {
+  businessName: "로컬 결제 주식회사",
+  businessRegistrationNumber: "1234567890",
+  representative: "로컬 대표",
+  address: "서울 로컬구 1",
+  receiptEmail: "invoice@example.test",
+  contactName: "로컬 담당",
+  contactPhone: "010-1234-5678",
+};

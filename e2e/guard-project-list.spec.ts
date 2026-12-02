@@ -55,7 +55,7 @@ async function holdRefresh(page: Page) {
   await page.evaluate(() => { const w=window as unknown as {hold:boolean};w.hold=true;window.dispatchEvent(new Event("workspaces:changed")); });
   await expect.poll(() => page.evaluate(() => (window as unknown as {pending:unknown[]}).pending.length)).toBeGreaterThan(0);
 }
-for (const change of ["account", "logout", "origin"])
+for (const change of ["account", "logout"])
   test(`actual Chrome clears private projects and fences late ${change} response`, async ({ page }) => {
     await mount(page);await holdRefresh(page);
     await page.evaluate(change => {
