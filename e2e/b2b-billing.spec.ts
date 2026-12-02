@@ -98,6 +98,24 @@ test("a late payment return cannot clear the query of the next client-side view"
 /** A titled card on the plan page (플랜과 결제 is one page since 2026-10-12). */
 const section = (page: Page, title: string) => page.locator("section", { has: page.getByRole("heading", { name: title, exact: true }) });
 
+test("Before paying, 멤버 is in the sidebar: a held invitation is added and cancelled there", async ({ page, request }) => {
+  const owner = await account(request, "billing-roster");
+  const id = await team(request, owner.headers);
+  const held = `held-${crypto.randomUUID()}@example.test`;
+  expect((await request.post(`${api}/v2/workspaces/${id}/b2b/invitations`, { headers: owner.headers, data: { requestKey: crypto.randomUUID(), email: held, kind: "internal", teamRole: "editor", assignSeat: true } })).status()).toBe(201);
+  await login(page, owner.email, `/dashboard/workspaces/${id}?locale=ko`);
+  await page.getByRole("link", { name: "멤버", exact: true }).click();
+  const row = page.locator(`[data-invitation="${held}"]`);
+  await expect(row).toContainText("결제 후 발송");
+  await expect(page.getByRole("button", { name: "초대", exact: true })).toBeVisible();
+  await row.getByRole("button", { name: `${held} 초대 작업` }).click();
+  await page.getByRole("menuitem", { name: "초대 취소" }).click();
+  await expect(row).toHaveCount(0);
+  // The checkout charges for who is left: the owner.
+  await page.goto(`/dashboard/workspaces/${id}/plan?locale=ko`);
+  await expect(page.getByTestId("business-checkout")).toContainText("1석");
+});
+
 test("Business checkout: details, one card window, the first month charged once despite a lost reply, then back to /start", async ({ page, request }) => {
   const owner = await account(request, "billing-buy");
   const id = await team(request, owner.headers);
