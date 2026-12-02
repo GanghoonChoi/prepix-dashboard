@@ -100,6 +100,11 @@ async function consentRequired(request: APIRequestContext, t: Awaited<ReturnType
     data: { requestKey: randomUUID(), revision: billing.renewal.revision, mode: "automatic", methodId: start.methodId, extraSeats: 0, aiPacks: 0, storagePacks: 0, retainedUserIds: [], consentVersion: billing.readiness.autoPayConsentVersion, productVersion: t.product.version },
   });
   expect(renewal.status()).toBe(200);
+  // Consent is answerable in the 30 days before the charge, and the charge is
+  // at the period's end. A first period bought in a 31-day month opens its
+  // window a day later, so the period is cut short: every run starts inside it.
+  sql(`update b2b_entitlement_periods set ends_at = ends_at - interval '2 days' where workspace_id = '${t.id}' and state = 'active'`);
+  sql(`update b2b_teams set period_ends_at = period_ends_at - interval '2 days' where workspace_id = '${t.id}'`);
   const old = `e2e-legal-old-${randomUUID()}`;
   sql(`insert into b2b_product_versions (version, conditions_hash, conditions, created_at)
        select '${old}', md5('${old}'), jsonb_set(jsonb_set(conditions, '{version}', '"${old}"'), '{base,supplyKrw}', '${oldBaseSupply}'), now()
