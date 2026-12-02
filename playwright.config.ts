@@ -7,19 +7,20 @@ import { defineConfig } from "@playwright/test";
 //   default    B2B_TEST_ENABLED, B2B_TEST_LAUNCH_DEFAULTS, files, previews, storage
 //   new-teams  default + B2B_TEST_NEW_TEAMS, billing (PG double), orders,
 //              statements, devices, notifications
-// Specs that mount a component or fake the transport need no harness and sit in
-// default, the shorter job.
+// guard-* specs are not user flows: they mount one component or the API client
+// on a blank page with a fake transport, and hold the rule that a late reply
+// never shows another account's data. They need no harness and sit in default.
 const modes: Record<string, string[]> = {
   default: [
-    "api-session-mutations", "api-session-races", "archive-preview", "connect", "b2b-home-races",
-    "b2b-project-list-races", "b2b-projects", "b2b-review-exact-target", "b2b-statements-races",
-    "payment-receipts", "plan-switch", "upload-queue", "verify-email", "workspace-kinds", "workspace-onboarding",
+    "guard-session", "guard-session-mutations", "guard-statements", "guard-home", "guard-project-list",
+    "archive", "desktop-connect", "email-verification", "guest", "ownership-transfer",
+    "personal-plan", "personal-space", "project-members",
   ],
   "new-teams": [
-    "b2b-audience", "b2b-billing", "b2b-files", "b2b-home", "b2b-legal-floor", "b2b-licences",
-    "b2b-notifications", "b2b-plan", "b2b-review-layout", "b2b-reviews", "b2b-statements",
-    "b2b-team-creation", "b2b-team-lifecycle", "b2b-team-usage", "b2b-team-visibility",
-    "b2b-team-visibility-external", "b2b-viewer", "onboarding-first-run", "t-verify-gaps",
+    "signup-and-start", "team-home", "team-lifecycle", "roles", "sign-in-return",
+    "team-checkout", "team-order-page", "team-plan", "team-plan-usd", "team-refund", "renewal-consent",
+    "team-seats", "team-devices", "team-usage", "team-statements", "notifications",
+    "project-files", "project-visibility", "review", "review-share-link",
   ],
 };
 // Dates on screen are the viewer's local ones and specs compute the expected
