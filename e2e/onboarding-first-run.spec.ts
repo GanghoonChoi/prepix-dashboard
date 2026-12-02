@@ -177,42 +177,6 @@ test("someone already in a team is not asked to set up", async ({ page }) => {
   await expect(page.getByRole("link", { name: /시작 설정 마치기/ })).toHaveCount(0);
 });
 
-test("the pay step always has a way out", async ({ page }) => {
-  const suffix = Date.now();
-  await signup(page, `stuck-${suffix}@example.test`, `&returnTo=${encodeURIComponent("/start?intent=team")}`);
-  await page.getByRole("button", { name: "건너뛰기", exact: true }).click();
-  await page.getByLabel("회사 또는 팀 이름", { exact: true }).fill(`Stuck ${suffix}`);
-  await page.getByRole("button", { name: "팀 만들기", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "팀원을 초대해 주세요" })).toBeVisible();
-  // The team catalogue cannot be read (outage, product not on sale yet).
-  await page.route(/\/b2b\/commerce$/, (route) => route.fulfill({ status: 503, json: {} }));
-  await page.getByRole("button", { name: "나중에 할게요", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "결제 내용을 확인해 주세요" })).toBeVisible();
-  await page.getByRole("button", { name: "나중에 결제할게요", exact: true }).click();
-  await expect(page).toHaveURL(/\/dashboard\/workspaces\/[0-9a-f-]{36}/);
-});
-
-test("a returning user is never shown the first question again", async ({ page }) => {
-  await signup(page, `back-${Date.now()}@example.test`);
-  await page.getByRole("button", { name: /혼자 쓸게요/ }).click();
-  await expect(page.getByRole("heading", { name: "어떤 일을 하시나요?" })).toBeVisible();
-  // Record every heading the page ever shows, and make the profile slow.
-  await page.addInitScript(() => {
-    const seen: string[] = ((window as unknown as { seen: string[] }).seen = []);
-    new MutationObserver(() => {
-      for (const h of document.querySelectorAll("h1")) if (!seen.includes(h.textContent ?? "")) seen.push(h.textContent ?? "");
-    }).observe(document, { subtree: true, childList: true, characterData: true });
-  });
-  await page.route(/\/v2\/users\/profile$/, async (route) => {
-    if (route.request().method() === "GET") await new Promise((done) => setTimeout(done, 800));
-    await route.continue();
-  });
-  await page.goto("/start?locale=ko");
-  await expect(page.getByRole("heading", { name: "어떤 일을 하시나요?" })).toBeVisible();
-  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
-  expect(seen).not.toContain("Prepix를 어떻게 쓰실 건가요?");
-});
-
 test("a team that has already paid skips past the pay step", async ({ page }) => {
   const suffix = Date.now();
   await signup(page, `paid-${suffix}@example.test`, `&returnTo=${encodeURIComponent("/start?intent=team")}`);

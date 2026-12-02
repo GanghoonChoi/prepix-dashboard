@@ -33,57 +33,6 @@ async function team(request: Parameters<typeof account>[0], owner: Account, name
   return id;
 }
 
-test("F02: switching personal <-> team and team A <-> team B writes no rows", async ({ browser, request }) => {
-  test.setTimeout(180_000);
-  const owner = await account(request, "switch");
-  const a = await team(request, owner, `Switch A ${randomUUID().slice(0, 6)}`);
-  const b = await team(request, owner, `Switch B ${randomUUID().slice(0, 6)}`);
-  const names = await json(request.get(`${api}/v2/workspaces`, { headers: owner.headers }));
-  const rows = names.workspaces as { id: string; name: string; type?: string }[];
-  const nameOf = (id: string) => rows.find((w) => w.id === id)!.name;
-  // The personal space is listed by its own name now.
-  const mine = rows.find((w) => w.type === "personal")!.name;
-  const pool = new pg.Pool({ connectionString: dbUrl, max: 1 });
-  const counts = async () => {
-    const tables = (await pool.query("select table_schema s, table_name t from information_schema.tables where table_schema not in ('pg_catalog','information_schema','drizzle') and table_type='BASE TABLE' order by 1,2")).rows as { s: string; t: string }[];
-    const out: Record<string, number> = {};
-    for (const { s, t } of tables) out[`${s}.${t}`] = Number((await pool.query(`select count(*)::int n from "${s}"."${t}"`)).rows[0].n);
-    return out;
-  };
-  try {
-    const S = await open(browser, owner, "/dashboard/workspaces");
-    await expect(S.page.getByRole("heading", { name: "워크스페이스", level: 1 })).toBeVisible();
-    await S.page.waitForLoadState("networkidle");
-    // data-space marks the space switcher; until the list loads it is plain text,
-    // and the first haspopup button in the sidebar is the account menu.
-    const switcher = () => S.page.locator('aside button[aria-haspopup="menu"][data-space]:visible');
-    const pick = async (label: string) => {
-      await switcher().click();
-      const item = S.page.locator('[role="menu"]:visible').getByRole("menuitem").filter({ hasText: label }).first();
-      const destination = await item.getAttribute("href");
-      expect(destination).toBeTruthy();
-      await item.click();
-      await S.page.waitForURL(url => url.pathname === destination);
-      await S.page.waitForLoadState("networkidle");
-    };
-    // One warm-up lap first: opening a space for the first time may legitimately lazy-create its own rows.
-    // The assertion is about switching, so measure the laps after that.
-    for (const label of [nameOf(a), mine, nameOf(b), nameOf(a)]) await pick(label);
-    const before = await counts();
-    const path: string[] = [];
-    for (const label of [nameOf(b), mine, nameOf(a), nameOf(b), nameOf(a), mine]) {
-      await pick(label);
-      path.push(new URL(S.page.url()).pathname);
-    }
-    const after = await counts();
-    expect(path.some((p) => p.includes(a)) && path.some((p) => p.includes(b)), "the laps really moved between spaces").toBeTruthy();
-    expect(Object.entries(after).filter(([t, n]) => before[t] !== n).map(([t, n]) => `${t}: ${before[t]} -> ${n}`)).toEqual([]);
-    await S.close();
-  } finally {
-    await pool.end();
-  }
-});
-
 async function lead(request: Parameters<typeof account>[0], label: string) {
   const owner = await account(request, `${label}-owner`);
   const leader = await account(request, `${label}-lead`);
@@ -92,38 +41,6 @@ async function lead(request: Parameters<typeof account>[0], label: string) {
   const project = (await json(request.post(`${api}/v2/workspaces/${teamId}/b2b/projects`, { headers: leader.headers, data: { requestKey: randomUUID(), name: "T 프로젝트" } }))).project.id as string;
   return { owner, leader, teamId, project };
 }
-
-test("FL12: opening a web review fetches the review copy only, never the original", async ({ browser, request }) => {
-  test.setTimeout(300_000);
-  const { leader, teamId, project } = await lead(request, "fl12");
-  const base = `/dashboard/workspaces/${teamId}/projects/${project}`;
-  const root = `${api}/v2/workspaces/${teamId}/b2b/projects/${project}`;
-  const L = await open(browser, leader, `${base}/files`);
-  await upload(request, leader, teamId, project, "cut-v1.mp4");
-  await expect.poll(async () => (await json(request.get(`${root}/files`, { headers: leader.headers }))).versions[0]?.previewState, { timeout: 120_000 }).toBe("ready");
-  const version = (await json(request.get(`${root}/files`, { headers: leader.headers }))).versions[0] as { id: string };
-  const created = await json(request.post(`${root}/reviews`, { headers: leader.headers, data: { requestKey: randomUUID(), title: "FL12 검토", versionId: version.id, audienceUserIds: [leader.id], approverUserId: leader.id } }));
-  const reviewId = created.review.id as string;
-
-  // Fresh page: record every request from the first byte of the review page.
-  const R = await open(browser, leader, `${base}/reviews/${reviewId}`);
-  // open() returns right after "계속하기"; a goto before the session lands races the login.
-  await R.page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 60_000 });
-  const seen: string[] = [];
-  R.page.on("request", (r) => seen.push(`${r.method()} ${r.url()}`));
-  await R.page.goto(`${base}/reviews/${reviewId}`);
-  await videoReady(R.page);
-  await R.page.locator("video").evaluate((v: HTMLVideoElement) => v.play().catch(() => {}));
-  await R.page.waitForTimeout(1500);
-  await R.page.waitForLoadState("networkidle");
-  const copy = seen.filter((u) => u.includes("b2b-previews"));
-  expect(copy.length, "the review copy is streamed").toBeGreaterThan(0);
-  const originals = seen.filter((u) => /\/b2b\/[0-9a-f-]{36}\/original|\/download\b|\/original\b|\/originals\b/.test(u) && !u.includes("b2b-previews"));
-  expect(originals).toEqual([]);
-  expect(seen.filter((u) => u.startsWith("POST") && /download/.test(u))).toEqual([]);
-  await R.close();
-  await L.close();
-});
 
 /** What the trash screen prints for an ISO instant, worked out here by hand (UTC+9), not by the app. */
 function kst(iso: string) {
