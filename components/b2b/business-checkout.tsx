@@ -41,6 +41,7 @@ export function BusinessCheckout({
   const { api, scope, billing: view, reload } = billing;
   const [product, setProduct] = useState<Product | null>(null);
   const [wanted, setWanted] = useState<number | null>(null);
+  const [invited, setInvited] = useState(0);
   const [consent, setConsent] = useState(false);
   const [step, setStep] = useState<"" | "card" | "charging" | "applying">("");
   const [error, setError] = useState("");
@@ -66,6 +67,7 @@ export function BusinessCheckout({
           (i) => !i.acceptedAt && !i.revokedAt && !i.projectId && i.assignSeat,
         ).length;
         setWanted(Math.max(1, members) + invited);
+        setInvited(invited);
       })
       .catch((e) => live && setError(billingCode(e)));
     return () => {
@@ -235,7 +237,10 @@ export function BusinessCheckout({
             <span key="seats">
               {c(`${seats}석`, `${seats} seats`)}
               <span className="ml-2 text-muted">
-                {c(`멤버 ${wanted ?? 1}명`, `${wanted ?? 1} members`)}
+                {/* Invitations waiting for payment are named apart: counted in with
+                    members, they read as a minimum (a 1-person team shown "멤버 3명"). */}
+                {c(`멤버 ${(wanted ?? 1) - invited}명`, `${(wanted ?? 1) - invited} members`)}
+                {invited > 0 && c(` · 보낼 초대 ${invited}명`, ` · ${invited} invited`)}
               </span>
             </span>,
           ],
