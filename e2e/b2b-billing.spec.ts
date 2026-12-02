@@ -111,7 +111,7 @@ test("Business checkout: details, one card window, the first month charged once 
   const checkout = page.getByTestId("business-checkout");
   // Owner and one invited editor each use one paid seat.
   await expect(checkout).toContainText("2석");
-  await expect(checkout).toContainText("멤버 2명");
+  await expect(checkout).toContainText("멤버 1명 · 보낼 초대 1명");
   // No business details to start (2026-10-20).
   await expect(checkout.getByLabel("상호", { exact: true })).toHaveCount(0);
   const pay = checkout.getByRole("button", { name: /카드 등록하고 .*원 결제/ });

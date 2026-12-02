@@ -132,7 +132,7 @@ test("business: team name, invitations held until payment, pay later lands on th
   // invited teammate, without an extra minimum-seat charge.
   await page.goto(`/dashboard/workspaces/${id}/plan?locale=ko`);
   await expect(page.getByTestId("business-checkout")).toContainText("2석");
-  await expect(page.getByTestId("business-checkout")).toContainText("멤버 2명");
+  await expect(page.getByTestId("business-checkout")).toContainText("멤버 1명 · 보낼 초대 1명");
   // Coming back to "create your team" never offers a second team.
   await page.goto("/start?intent=team&step=workspace&locale=ko");
   await expect(page.locator("section").getByText(`Studio ${suffix}`)).toBeVisible();
