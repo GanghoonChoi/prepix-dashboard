@@ -114,9 +114,10 @@ export function TeamMembers() {
 
   if (!b2b?.enrolled || !b2b.allowedActions.manage)
     return <B2bError code="B2B_TEAM_MANAGER_REQUIRED" />;
-  if (b2b.team.currentState === "preparing")
-    return <B2bError code="B2B_TEAM_PREPARING" />;
-  const editable = b2b.team.currentState === "active";
+  // Before the first payment the page lines people up: invitations are held
+  // and go out when the team is paid for. No seats exist yet to count or buy.
+  const preparing = b2b.team.currentState === "preparing";
+  const editable = b2b.team.currentState === "active" || preparing;
   const owner = data.role === "owner";
   const canBill = b2b.allowedActions.billing;
   const people = roster?.people ?? [];
@@ -204,8 +205,8 @@ export function TeamMembers() {
         !loadError && <TeamLoading />
       ) : (
         <div className="space-y-4">
-          {roster.viewers && <p className="text-xs text-muted">{c(`무료 Viewer ${roster.viewers.reserved}/${roster.viewers.capacity}명 · 대기 초대 포함 · 유료 좌석 수까지`, `Free Viewers ${roster.viewers.reserved}/${roster.viewers.capacity} · includes pending invitations · limited to paid seats`)}</p>}
-          {!!seats?.waiting && (
+          {!preparing && roster.viewers && <p className="text-xs text-muted">{c(`무료 Viewer ${roster.viewers.reserved}/${roster.viewers.capacity}명 · 대기 초대 포함 · 유료 좌석 수까지`, `Free Viewers ${roster.viewers.reserved}/${roster.viewers.capacity} · includes pending invitations · limited to paid seats`)}</p>}
+          {!preparing && !!seats?.waiting && (
             <div data-testid="seat-shortage">
               <Notice
                 role="status"
@@ -245,7 +246,7 @@ export function TeamMembers() {
                 label={c("멤버 검색", "Search people")}
                 placeholder={c("이름·이메일 검색…", "Search people…")}
               />
-              {seats && (
+              {!preparing && seats && (
                 <span
                   className="inline-flex h-8 items-center gap-1.5 text-[13px]"
                   title={c("좌석 · 사용/구매 (뷰어는 무료)", "Seats · used/bought (viewers are free)")}
@@ -293,7 +294,7 @@ export function TeamMembers() {
                                   {c("소유자 수락 대기", "Ownership pending")}
                                 </Badge>
                               )}
-                              {p.seat === "waiting" && (
+                              {!preparing && p.seat === "waiting" && (
                                 <Badge tone="warning" dot>
                                   {c("좌석 대기", "Waiting for seat")}
                                 </Badge>
@@ -387,7 +388,9 @@ export function TeamMembers() {
                               <Badge>{c("초대됨", "Invited")}</Badge>
                             </div>
                             <p className="truncate text-xs text-muted">
-                              {status(row)} · {c("만료", "Expires")} {formatDate(row.expiresAt, lang)}
+                              {status(row)}
+                              {/* A held invitation's week starts at payment. */}
+                              {row.deliveryState !== "held" && <> · {c("만료", "Expires")} {formatDate(row.expiresAt, lang)}</>}
                             </p>
                           </div>
                         </div>

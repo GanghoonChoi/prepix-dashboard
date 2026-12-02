@@ -155,9 +155,11 @@ export function workspaceLinks(
             },
           ] as const)
         : []),
-      // Managers read the roster in every state the page works in.
+      // Managers read the roster in every state the page works in. Before the
+      // first payment too (2026-12-02): the invitations lined up for it are
+      // what the checkout charges for, so they are added and cancelled here.
       ...(status.allowedActions.manage &&
-      !["preparing", "deleting", "deleted"].includes(status.team.currentState)
+      !["deleting", "deleted"].includes(status.team.currentState)
         ? ([
             {
               href: `${base}/members`,
