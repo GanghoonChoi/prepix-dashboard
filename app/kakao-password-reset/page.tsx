@@ -2,7 +2,8 @@
 
 import { Suspense, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
-import { Button, Field, Notice, inputClass } from "@/components/ui";
+import { PrepixSymbol, Wordmark } from "@/components/brand";
+import styles from "./recovery.module.css";
 import { Turnstile } from "@/components/auth/turnstile";
 import { authService } from "@/lib/api/services/auth.service";
 import { usePageTitle } from "@/lib/hooks/use-page-title";
@@ -46,24 +47,27 @@ function Recovery() {
     }
   }
 
-  return <div className="space-y-8">
-    <header><h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
-      <p className="mt-1.5 text-sm text-muted">{description}</p></header>
-    {done ? <div className="space-y-4">
-      <Button className="w-full" onClick={() => location.assign(login)}>{token ? "로그인하기" : "로그인으로 돌아가기"}</Button>
-      {!token && <Button className="w-full" onClick={() => setDone(false)}>메일 다시 받기</Button>}
-    </div> : <form className="space-y-5" onSubmit={submit}>
-      {token ? <>
-        <Field htmlFor="password" label="새 비밀번호"><input className={inputClass} id="password" name="password" type="password" autoComplete="new-password" minLength={8} maxLength={100} placeholder="새 비밀번호를 입력해 주세요" required /></Field>
-        <Field htmlFor="confirm" label="새 비밀번호 확인"><input className={inputClass} id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={8} maxLength={100} placeholder="새 비밀번호를 한 번 더 입력해 주세요" required /></Field>
-      </> : <>
-        <Field htmlFor="email" label="이메일"><input className={inputClass} id="email" name="email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="가입한 이메일을 입력해 주세요" required /></Field>
-        <Turnstile action="password-reset" onToken={setChallenge} resetKey={reset} />
-      </>}
-      {error && <Notice tone="danger">{error} {token && <a href="/kakao-password-reset?locale=ko">재설정 링크 받기</a>}</Notice>}
-      <Button className="w-full" type="submit" disabled={loading} aria-busy={loading}>{token ? "비밀번호 바꾸기" : "재설정 링크 받기"}</Button>
-    </form>}
-  </div>;
+  return <main className={styles.surface}>
+    <section className={styles.screen}>
+      <div className={styles.brand} aria-label="PREPIX" role="img"><PrepixSymbol /><Wordmark /></div>
+      <h1>{title}</h1>
+      <p>{description}</p>
+      {done ? <>
+        <a href={login}>{token ? "로그인하기" : "로그인으로 돌아가기"}</a>
+        {!token && <button type="button" onClick={() => setDone(false)}>메일 다시 받기</button>}
+      </> : <form onSubmit={submit}>
+        {token ? <>
+          <label>새 비밀번호<input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={100} placeholder="새 비밀번호를 입력해 주세요" required /></label>
+          <label>새 비밀번호 확인<input name="confirm" type="password" autoComplete="new-password" minLength={8} maxLength={100} placeholder="새 비밀번호를 한 번 더 입력해 주세요" required /></label>
+        </> : <>
+          <label>이메일<input name="email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="가입한 이메일을 입력해 주세요" required /></label>
+          <Turnstile action="password-reset" onToken={setChallenge} resetKey={reset} />
+        </>}
+        <button type="submit" disabled={loading} aria-busy={loading}>{token ? "비밀번호 바꾸기" : "재설정 링크 받기"}</button>
+        <p role="status" aria-live="polite" className={styles.message}>{error} {error && token && <a href="/kakao-password-reset?locale=ko">재설정 링크 받기</a>}</p>
+      </form>}
+    </section>
+  </main>;
 }
 
 export default function KakaoPasswordResetPage() {
