@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Button, Field, Notice, inputClass } from "@/components/ui";
 import { LoadingScreen } from "@/components/loading-screen";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
+import { Turnstile } from "@/components/auth/turnstile";
 import { authService } from "@/lib/api/services/auth.service";
 import { sleep } from "@/lib/utils";
 import { usePageTitle } from "@/lib/hooks/use-page-title";
@@ -38,6 +39,14 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [error, setError] = useState("");
+  /*
+   * After five wrong passwords on one account the API answers 403
+   * CAPTCHA_REQUIRED until an attempt carries a solved challenge (action
+   * "login"). The widget appears only then; nobody else sees it.
+   */
+  const [challenge, setChallenge] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   /** `router.push` cannot leave the origin; the destination may be prepix.ai. */
   const go = (destination: string) => {
@@ -68,7 +77,11 @@ export default function LoginPage() {
     setError("");
 
     try {
-      const data = await authService.login({ email, password });
+      const data = await authService.login({
+        email,
+        password,
+        ...(turnstileToken ? { turnstileToken } : {}),
+      });
 
       if (data.accessToken && data.refreshToken) {
         storeSession(data.accessToken, data.refreshToken);
@@ -97,11 +110,22 @@ export default function LoginPage() {
       // them in, and the reset link they would otherwise reach for declines
       // for this account too.
       const code = axiosErr.response?.data?.message;
+      const challenged = code === "CAPTCHA_REQUIRED" || code === "TURNSTILE_FAILED";
+      if (challenged) setChallenge(true);
       setError(
         code === "GOOGLE_ACCOUNT_NO_PASSWORD"
           ? t("auth.googleAccountNoPassword")
-          : code || t("auth.loginFailed"),
+          : code === "CAPTCHA_REQUIRED"
+            ? t("auth.loginChallenge")
+            : code === "TURNSTILE_FAILED"
+              ? t("auth.verificationFailed")
+              : // The API's own sentence is English; ours is in the reader's language.
+                code === "Invalid email or password" || !code
+                ? t("auth.loginFailed")
+                : code,
       );
+      // The token left with the request and is spent either way.
+      setTurnstileReset((n) => n + 1);
       setIsLoading(false);
     }
   };
@@ -172,6 +196,14 @@ export default function LoginPage() {
             className={inputClass}
           />
         </Field>
+
+        {challenge ? (
+          <Turnstile
+            action="login"
+            onToken={setTurnstileToken}
+            resetKey={turnstileReset}
+          />
+        ) : null}
 
         <Button
           type="submit"
