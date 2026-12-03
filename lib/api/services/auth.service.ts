@@ -84,9 +84,11 @@ export const authService = {
   requestPasswordReset: async (
     email: string,
     turnstileToken?: string,
+    surface?: "kakao-chat",
   ): Promise<{ success: true }> => {
     const response = await apiClient.post("/auth/password-reset/request", {
       email,
+      ...(surface ? { surface } : {}),
       ...(turnstileToken ? { turnstileToken } : {}),
     });
     return response.data.data;
