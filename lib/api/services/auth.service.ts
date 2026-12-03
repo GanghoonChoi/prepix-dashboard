@@ -6,6 +6,8 @@ import { purgeReviewLocalData } from "@/lib/b2b-reviews/operations";
 export interface LoginRequest {
   email: string;
   password: string;
+  /** Asked for only after five wrong passwords on the account (403 CAPTCHA_REQUIRED). */
+  turnstileToken?: string;
 }
 
 export interface RegisterRequest {
