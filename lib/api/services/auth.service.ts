@@ -85,10 +85,13 @@ export const authService = {
     email: string,
     turnstileToken?: string,
     surface?: "kakao-chat",
+    /** Chat's key for where the customer was; the backend puts it on the mailed link. */
+    resume?: string,
   ): Promise<{ success: true }> => {
     const response = await apiClient.post("/auth/password-reset/request", {
       email,
       ...(surface ? { surface } : {}),
+      ...(resume ? { resume } : {}),
       ...(turnstileToken ? { turnstileToken } : {}),
     });
     return response.data.data;
