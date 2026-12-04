@@ -8,10 +8,16 @@ import { Turnstile } from "@/components/auth/turnstile";
 import { authService } from "@/lib/api/services/auth.service";
 import { usePageTitle } from "@/lib/hooks/use-page-title";
 
-const login = "https://chat.prepix.ai/login/email?resume=1";
+// 01.20/04.08: the reset mail often opens in another browser, so chat keeps the return target under this key.
+// Without one, `resume=1` falls back to the cookie chat set in the browser that asked.
+const RESUME = /^[\w-]{20,80}$/;
 
 function Recovery() {
-  const token = useSearchParams().get("token");
+  const params = useSearchParams();
+  const token = params.get("token");
+  const given = params.get("resume");
+  const resume = given && RESUME.test(given) ? given : undefined;
+  const login = `https://chat.prepix.ai/login/email?resume=${resume ?? "1"}`;
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -35,7 +41,7 @@ function Recovery() {
     setLoading(true);
     try {
       if (token) await authService.resetPassword(token, String(values.get("password")));
-      else await authService.requestPasswordReset(email, challenge ?? undefined, "kakao-chat");
+      else await authService.requestPasswordReset(email, challenge ?? undefined, "kakao-chat", resume);
       setDone(true);
     } catch {
       setError(token ? "비밀번호를 바꾸지 못했어요. 링크가 만료됐다면 다시 요청해 주세요." :
@@ -64,8 +70,9 @@ function Recovery() {
           <Turnstile action="password-reset" onToken={setChallenge} resetKey={reset} />
         </>}
         <button type="submit" disabled={loading} aria-busy={loading}>{token ? "비밀번호 바꾸기" : "재설정 링크 받기"}</button>
-        <p role="status" aria-live="polite" className={styles.message}>{error} {error && token && <a href="/kakao-password-reset?locale=ko">재설정 링크 받기</a>}</p>
+        <p role="status" aria-live="polite" className={styles.message}>{error} {error && token && <a href={`/kakao-password-reset?locale=ko${resume ? `&resume=${resume}` : ""}`}>재설정 링크 받기</a>}</p>
       </form>}
+      {!token && !done && <a href={login}>로그인으로 돌아가기</a>}
     </section>
   </main>;
 }
