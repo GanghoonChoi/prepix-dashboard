@@ -85,7 +85,7 @@ export default function PlanPage() {
     loadData();
 
     // Returned here from the hosted-checkout redirect (?success=true). The
-    // Paddle webhook updates the plan server-side asynchronously, so show a
+    // processor's webhook updates the plan server-side asynchronously, so show a
     // confirmation and strip the query param from the URL.
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -158,31 +158,9 @@ export default function PlanPage() {
     setActionLoading(true);
     try {
       const result = await subscriptionService.checkout(planId, "month");
-      // Only Paddle has an in-page overlay, and it is opened against the
-      // SERVER-CREATED transaction (client-side creation via `items` is blocked
-      // for this vendor). Every other processor hosts its own checkout page, so
-      // the id below belongs to them and handing it to Paddle.js would only
-      // raise an error — hence the provider gate. On completion the layout's
-      // eventCallback reloads the page.
-      if (
-        result.provider === "paddle" &&
-        result.transactionId &&
-        window.Paddle &&
-        window.__paddleReady
-      ) {
-        window.Paddle.Checkout.open({
-          transactionId: result.transactionId,
-          settings: {
-            displayMode: "overlay",
-            theme: "dark",
-            showAddDiscounts: false,
-            successUrl: `${window.location.origin}/dashboard/plan?success=true`,
-          },
-        });
-      } else if (result.checkoutUrl) {
-        // The normal path for Creem and Lemon Squeezy, and Paddle's fallback
-        // when its script has not loaded. Full-page navigation to a hosted
-        // checkout — not React state.
+      if (result.checkoutUrl) {
+        // Every processor hosts its own checkout page: full-page navigation
+        // there, not React state.
         window.location.href = result.checkoutUrl;
       } else {
         toast(t("plan.checkoutUnavailable"), "error");
@@ -315,10 +293,10 @@ export default function PlanPage() {
   // chargeback mean access has already ended.
   const showPeriodEnd = status === "pending_cancel" && !!periodEndLabel;
   const isEnded = ["canceled", "refunded", "chargeback"].includes(status);
-  // Only a live Paddle subscription can be cancelled. A tier granted by hand
+  // Only a live paid subscription can be cancelled. A tier granted by hand
   // (comp/promo) reports manageable: false — offering "Cancel" there would only
   // 400, since there is no subscription behind it.
-  // A subscription on a closed processor (Paddle) will never renew: nothing
+  // A subscription on a closed processor will never renew: nothing
   // to cancel, and the way to keep the plan is to subscribe again.
   const stranded = currentSub?.manageable === true && currentSub.renews === false && !isEnded;
   // A downgrade waiting for the next renewal.
@@ -785,7 +763,7 @@ export default function PlanPage() {
             )}
           </div>
 
-          {/* Paddle requires the buyer to accept the terms and the refund policy
+          {/* The processor requires the buyer to accept the terms and the refund policy
               before purchase, and a refund dispute is decided against whichever
               policy we can show they saw — so the consent line and its links
               stay on screen; the policy summary is one click away. */}

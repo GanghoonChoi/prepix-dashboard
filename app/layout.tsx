@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import "./globals.css";
 import { pretendard, SATOSHI_URL } from "./fonts";
 import { DEFAULT_LANG } from "@/lib/i18n/config";
@@ -65,10 +64,6 @@ export default function RootLayout({
         <link rel="preload" href={SATOSHI_URL} as="font" type="font/woff2" crossOrigin="" />
         <link rel="icon" type="image/svg+xml" href="/favicon_black.svg" media="(prefers-color-scheme: light)" />
         <link rel="icon" type="image/svg+xml" href="/favicon_white.svg" media="(prefers-color-scheme: dark)" />
-        <Script
-          src="https://cdn.paddle.com/paddle/v2/paddle.js"
-          strategy="beforeInteractive"
-        />
       </head>
       <body className="min-h-dvh bg-background text-foreground font-sans">
         <I18nProvider>{children}</I18nProvider>

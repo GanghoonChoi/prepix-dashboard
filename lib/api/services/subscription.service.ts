@@ -32,20 +32,21 @@ export interface CurrentSubscription {
   // are granted directly, so `plan` can be paid while `manageable` is false.
   plan: string;
   status: string;
-  // Which processor sold the live subscription. Absent when there is none.
-  provider?: CheckoutResult["provider"];
-  // False when that processor's account is closed (Paddle): it will never
+  // Which processor sold the live subscription, including one that has since
+  // closed. Absent when there is none.
+  provider?: string;
+  // False when that processor's account is closed: it will never
   // renew, and the page offers to subscribe again.
   renews?: boolean;
   // The plan the next renewal moves to (a downgrade waits for it), or null.
   scheduledPlan?: string | null;
-  // Whether a live Paddle subscription backs this plan, i.e. whether there is
+  // Whether a live paid subscription backs this plan, i.e. whether there is
   // anything to cancel or downgrade. False for granted tiers and for plans with
   // no subscription at all.
   manageable: boolean;
   currentPeriodStart?: string | null;
   currentPeriodEnd?: string | null;
-  paddleSubscriptionId?: string | null;
+  providerSubscriptionId?: string | null;
   cancelledAt?: string | null;
   // Whether the immediate refund button should be offered (backend re-verifies
   // on submit — this is only the UX gate). Equivalent to refund.action ===
@@ -99,13 +100,9 @@ export interface SubscriptionReceipt extends SubscriptionPayment {
 }
 
 export interface CheckoutResult {
-  // Which merchant of record this checkout belongs to. Only "paddle" has an
-  // in-page overlay; the others host their own page, so the client follows
-  // checkoutUrl instead of handing the id to Paddle.js.
-  provider: "paddle" | "creem" | "lemonsqueezy" | "tosspayments" | "portone";
-  // Server-created Paddle transaction the overlay opens (client-side creation
-  // is blocked for this vendor, so the backend always pre-creates it), or the
-  // hosted checkout's id for the other providers.
+  // Which merchant of record this checkout belongs to.
+  provider: "creem" | "lemonsqueezy" | "tosspayments" | "portone" | "payapp";
+  // The hosted checkout's id at the processor.
   transactionId: string;
   checkoutUrl: string;
   priceId: string;
