@@ -296,7 +296,7 @@ export default function PlanPage() {
   // Only a live paid subscription can be cancelled. A tier granted by hand
   // (comp/promo) reports manageable: false — offering "Cancel" there would only
   // 400, since there is no subscription behind it.
-  // A subscription on a closed processor (Paddle) will never renew: nothing
+  // A subscription on a closed processor will never renew: nothing
   // to cancel, and the way to keep the plan is to subscribe again.
   const stranded = currentSub?.manageable === true && currentSub.renews === false && !isEnded;
   // A downgrade waiting for the next renewal.
