@@ -180,7 +180,7 @@ export default function LoginPage() {
           label={t("auth.password")}
           htmlFor="password"
           aside={
-            <Link href="/forgot-password" className="text-muted hover:text-foreground">
+            <Link href={`/forgot-password?locale=${lang}`} className="text-muted hover:text-foreground">
               {t("auth.forgotPassword")}
             </Link>
           }

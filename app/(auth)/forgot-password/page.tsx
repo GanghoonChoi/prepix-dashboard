@@ -29,7 +29,13 @@ export default function ForgotPasswordPage() {
     setIsLoading(true);
     setError("");
     try {
-      await authService.requestPasswordReset(email, turnstileToken ?? undefined);
+      await authService.requestPasswordReset(
+        email,
+        turnstileToken ?? undefined,
+        undefined,
+        undefined,
+        lang,
+      );
       setIsSubmitted(true);
     } catch (err: unknown) {
       const axiosErr = err as {
@@ -41,7 +47,8 @@ export default function ForgotPasswordPage() {
       setError(
         axiosErr.response?.status === 403
           ? t("auth.verificationFailed")
-          : axiosErr.response?.data?.message || t("auth.resetLinkSendFailed"),
+          : // The API's sentences are English; this page speaks the reader's language.
+            t("auth.resetLinkSendFailed"),
       );
       // The token left with the request and is spent either way.
       setTurnstileReset((n) => n + 1);

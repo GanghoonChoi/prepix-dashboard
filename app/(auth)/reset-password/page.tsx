@@ -35,7 +35,7 @@ function ResetPasswordForm() {
         </div>
         <Button
           className="w-full"
-          onClick={() => router.replace("/forgot-password")}
+          onClick={() => router.replace(`/forgot-password?locale=${lang}`)}
         >
           {t("auth.requestNewLink")}
         </Button>
@@ -58,13 +58,13 @@ function ResetPasswordForm() {
 
     setIsLoading(true);
     try {
-      await authService.resetPassword(token, password);
+      await authService.resetPassword(token, password, lang);
       setIsDone(true);
-    } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      setError(
-        axiosErr.response?.data?.message || t("auth.resetPasswordFailed"),
-      );
+    } catch {
+      // Every refusal here means the link is unusable (expired, used or
+      // unknown, which the API deliberately does not tell apart). Its message
+      // is English, so say it in the reader's language instead.
+      setError(t("auth.resetPasswordFailed"));
     } finally {
       setIsLoading(false);
     }
@@ -83,7 +83,7 @@ function ResetPasswordForm() {
         </div>
         <Button
           className="w-full"
-          onClick={() => router.replace("/login")}
+          onClick={() => router.replace(loginHref({ lang }))}
         >
           {t("auth.goToSignIn")}
         </Button>
