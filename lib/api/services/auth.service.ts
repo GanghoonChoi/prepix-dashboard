@@ -87,11 +87,14 @@ export const authService = {
     surface?: "kakao-chat",
     /** Chat's key for where the customer was; the backend puts it on the mailed link. */
     resume?: string,
+    /** The page's language: the mail and the page its link opens follow it. */
+    locale?: "ko" | "en",
   ): Promise<{ success: true }> => {
     const response = await apiClient.post("/auth/password-reset/request", {
       email,
       ...(surface ? { surface } : {}),
       ...(resume ? { resume } : {}),
+      ...(locale ? { locale } : {}),
       ...(turnstileToken ? { turnstileToken } : {}),
     });
     return response.data.data;
@@ -123,10 +126,13 @@ export const authService = {
   resetPassword: async (
     token: string,
     password: string,
+    /** The "password changed" mail goes out in this language. */
+    locale?: "ko" | "en",
   ): Promise<{ success: true }> => {
     const response = await apiClient.post("/auth/password-reset/confirm", {
       token,
       password,
+      ...(locale ? { locale } : {}),
     });
     return response.data.data;
   },
