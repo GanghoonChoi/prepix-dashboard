@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // Baseline security headers. We deliberately skip a strict Content-Security-Policy
-// because the app loads third-party scripts (Google Identity Services, Paddle.js)
+// because the app loads third-party scripts (Google Identity Services)
 // that a tight CSP would break without careful per-domain allowlisting.
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },

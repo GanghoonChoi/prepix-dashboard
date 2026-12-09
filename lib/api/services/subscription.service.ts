@@ -39,7 +39,7 @@ export interface CurrentSubscription {
   renews?: boolean;
   // The plan the next renewal moves to (a downgrade waits for it), or null.
   scheduledPlan?: string | null;
-  // Whether a live Paddle subscription backs this plan, i.e. whether there is
+  // Whether a live paid subscription backs this plan, i.e. whether there is
   // anything to cancel or downgrade. False for granted tiers and for plans with
   // no subscription at all.
   manageable: boolean;
@@ -99,13 +99,10 @@ export interface SubscriptionReceipt extends SubscriptionPayment {
 }
 
 export interface CheckoutResult {
-  // Which merchant of record this checkout belongs to. Only "paddle" has an
-  // in-page overlay; the others host their own page, so the client follows
-  // checkoutUrl instead of handing the id to Paddle.js.
+  // Which merchant of record this checkout belongs to. "paddle" only ever
+  // names an old subscription now: Paddle closed our account (2026-12-08).
   provider: "paddle" | "creem" | "lemonsqueezy" | "tosspayments" | "portone";
-  // Server-created Paddle transaction the overlay opens (client-side creation
-  // is blocked for this vendor, so the backend always pre-creates it), or the
-  // hosted checkout's id for the other providers.
+  // The hosted checkout's id at the processor.
   transactionId: string;
   checkoutUrl: string;
   priceId: string;

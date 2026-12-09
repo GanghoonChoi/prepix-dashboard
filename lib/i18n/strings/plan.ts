@@ -102,7 +102,7 @@ export const plan: Record<Lang, Record<string, string>> = {
     "plan.supportModalBodyPreviousPolicy":
       "This payment is covered by the refund policy that applied when you made it, so we check it by hand rather than from here. Send us the details and we'll apply the terms you bought under.",
     "plan.supportModalContact":
-      "You can also email support@prepix.ai with your payment date or Paddle transaction number.",
+      "You can also email support@prepix.ai with your payment date or receipt number.",
     "plan.supportNotePlaceholder": "What happened, and what you'd like us to do",
     "plan.requestRefundReview": "Request a refund review",
     "plan.reviewModalTitle": "Request a refund review",
@@ -216,7 +216,7 @@ export const plan: Record<Lang, Record<string, string>> = {
     "plan.supportModalBodyPreviousPolicy":
       "이 결제에는 결제 당시의 환불정책이 적용돼서, 이 화면이 아니라 담당자가 직접 확인해 드려요. 내용을 남겨주시면 결제하실 때의 기준으로 처리해 드릴게요.",
     "plan.supportModalContact":
-      "support@prepix.ai로 결제일 또는 Paddle 거래번호를 보내주셔도 됩니다.",
+      "support@prepix.ai로 결제일 또는 영수증 번호를 보내주셔도 됩니다.",
     "plan.supportNotePlaceholder": "어떤 일이 있었는지, 어떻게 처리되기를 원하시는지",
     "plan.requestRefundReview": "환불 검토 요청",
     "plan.reviewModalTitle": "환불 검토 요청",

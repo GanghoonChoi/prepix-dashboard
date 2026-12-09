@@ -15,8 +15,6 @@ redeploy after changing). See `.env.example` for the full list.
 |-----|-------|
 | `NEXT_PUBLIC_API_URL` | Deployed backend origin, e.g. `https://api.prepix.ai` (client adds `/v2`). **Not** localhost. |
 | `NEXT_PUBLIC_SITE_URL` | This dashboard's own origin, e.g. `https://app.prepix.ai` (OG images). |
-| `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | Paddle client token. Optional — enables the in-page checkout overlay; without it checkout falls back to the backend hosted-checkout redirect. |
-| `NEXT_PUBLIC_PADDLE_ENVIRONMENT` | `sandbox` or `production` — must match the token and the backend. |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google **Web** OAuth client id for "Sign in with Google". Optional — button is hidden if unset. Must equal backend `GOOGLE_OAUTH_WEB_CLIENT_ID`. |
 
 ## 2. Backend CORS must allow the dashboard origin
@@ -32,13 +30,13 @@ CORS_ALLOWED_ORIGINS=https://prepix.ai,https://www.prepix.ai,https://app.prepix.
 `http://localhost:3001` / `http://127.0.0.1:3001` are already allowed
 automatically when `NODE_ENV !== production`.
 
-## 3. Paddle price id for Pro (enables checkout)
+## 3. Backend checkout (enables paid plans)
 
-`/subscriptions/checkout` returns 400 for `pro` until `plan_definitions.paddle_price_id`
-is populated. In the **backend** env set `PADDLE_PRO_PRICE_ID=pri_xxx`, then run
-`pnpm db:seed`. Also confirm the backend has `PADDLE_API_KEY`,
-`PADDLE_WEBHOOK_SECRET`, `PADDLE_CLIENT_TOKEN`, `CHECKOUT_SESSION_SECRET`,
-`BACKEND_PUBLIC_URL`, and the Paddle webhook pointed at `/webhooks/paddle`.
+`/subscriptions/checkout` returns 400 until the backend has a processor to sell
+through: `PAYMENTS_PROVIDER` (and `PAYMENTS_KR_PROVIDER` for Korea) set, that
+processor's keys set, and its active prices in `plan_prices` (`pnpm db:seed`).
+The list is in the backend's `.env.example`. Every processor hosts its own
+checkout page; the dashboard only follows the returned `checkoutUrl`.
 
 ## 4. Google Sign-In (optional — button hidden until configured)
 
@@ -61,8 +59,7 @@ Desktop OAuth client (`GOOGLE_OAUTH_CLIENT_ID`/`_SECRET`) keeps working.
 ## 5. Confirm before launch (not blockers)
 
 - **Pro price is `$1/mo`** in `lib/constants/data.ts` — looks like a launch/test
-  price. Confirm it's intended, and that it matches the amount on the Paddle
-  price behind `PADDLE_PRO_PRICE_ID`.
+  price. Confirm it's intended, and that it matches the processor's price.
 - **Plan quotas** (`data.ts`: Free 1h, Pro 5h) are display copy and must stay in
   sync with the backend seed (`inferenceSecondsPerMonth`: 3600 / 18000). They
   match today.
