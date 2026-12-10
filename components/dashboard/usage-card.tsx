@@ -6,6 +6,7 @@ import { usageService } from "@/lib/api/services/usage.service";
 import { useI18n } from "@/lib/i18n/context";
 import { Button, Meter, Notice } from "@/components/ui";
 import { formatDay, formatDuration } from "@/lib/format";
+import { agentUsageLine, type AgentMeter } from "@/lib/agent-usage";
 
 /**
  * 사용량 inside the plan card: how much AI time is left of what the plan
@@ -34,6 +35,7 @@ export function UsageSection() {
   // Coupon time is already inside total/remaining; this just says how much of
   // it there is and when the soonest of it lapses, so it is not a surprise.
   const bonus = (usage as { bonus?: { remainingSeconds: number; nextExpiresAt: number | null } } | null)?.bonus;
+  const agentLine = agentUsageLine((usage as { agent?: AgentMeter } | null)?.agent, lang);
   const remaining = Number(quota?.remaining ?? 0);
   const total = Number(quota?.total ?? 0);
   const unlimited = total < 0;
@@ -80,6 +82,15 @@ export function UsageSection() {
       {/* Time LEFT: a full bar is good news, so it never turns amber. */}
       {!unlimited && <Meter value={total > 0 ? (remaining / total) * 100 : 100} tone="neutral" />}
       {foot && <p className="text-xs text-muted">{foot}</p>}
+      {agentLine && (
+        <div className="space-y-0.5 text-[13px]">
+          <div className="flex items-baseline justify-between gap-4">
+            <span className="text-muted">{t("usage.agentUse")}</span>
+            <span className="font-medium tabular-nums">{agentLine.value}</span>
+          </div>
+          <p className="text-xs text-muted">{agentLine.foot}</p>
+        </div>
+      )}
     </div>
   );
 }

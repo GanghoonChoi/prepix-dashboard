@@ -39,6 +39,7 @@ import {
   Toolbar,
 } from "@/components/ui";
 import { formatDay, formatDuration } from "@/lib/format";
+import { agentUsageLine, type AgentMeter } from "@/lib/agent-usage";
 
 type Usage = {
   inferenceQuota?: {
@@ -52,6 +53,7 @@ type Usage = {
   currentPlan?: string;
   periodEnd?: number;
   bonus?: { remainingSeconds: number; nextExpiresAt: number | null };
+  agent?: AgentMeter;
 };
 
 export default function DashboardPage() {
@@ -141,6 +143,7 @@ export default function DashboardPage() {
   const quota = usage?.inferenceQuota;
   const videos = usage?.videos;
   const unlimited = (quota?.total ?? 0) < 0;
+  const agentLine = agentUsageLine(usage?.agent, lang);
   const total = Number(quota?.total ?? 0);
   const remaining = Number(quota?.remaining ?? 0);
   const pct = unlimited ? 100 : total > 0 ? (remaining / total) * 100 : 0;
@@ -268,6 +271,9 @@ export default function DashboardPage() {
                 </Link>
               ),
             },
+            ...(agentLine
+              ? [{ label: t("dashboard.agentUse"), value: agentLine.value, foot: agentLine.foot }]
+              : []),
             {
               label: t("dashboard.projectsThisMonth"),
               value:
