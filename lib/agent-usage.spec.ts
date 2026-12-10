@@ -23,6 +23,18 @@ test("absent or unlimited gives null", () => {
   assert.equal(agentUsageLine({ ...base, unlimited: true }, "ko"), null);
 });
 
-test("null percents read as 0", () => {
-  assert.equal(agentUsageLine({ ...base, weekPct: null, monthPct: null }, "ko")?.value, "0%");
+test("month-only limit drops the weekly clause and shows the month reset", () => {
+  const a = { ...base, weekPct: null };
+  assert.deepEqual(agentUsageLine(a, "ko"), { value: "12%", foot: "1월 1일 초기화" });
+  assert.deepEqual(agentUsageLine(a, "en"), { value: "12%", foot: "resets Jan 1" });
+});
+
+test("week-only limit shows the week percent and the weekly reset alone", () => {
+  const a = { ...base, monthPct: null };
+  assert.deepEqual(agentUsageLine(a, "ko"), { value: "40%", foot: "12월 14일 초기화" });
+  assert.deepEqual(agentUsageLine(a, "en"), { value: "40%", foot: "resets Dec 14" });
+});
+
+test("both null gives null", () => {
+  assert.equal(agentUsageLine({ ...base, weekPct: null, monthPct: null }, "ko"), null);
 });
