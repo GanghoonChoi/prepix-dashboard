@@ -47,7 +47,8 @@ type Usage = {
     totalFormatted: string;
     remainingFormatted: string;
   };
-  videos?: { thisMonth: number; completed: number; processing: number };
+  /** Projects started this quota month; `total` the plan's cap (Light: 5), -1 none (backend 0138). */
+  videos?: { total: number; thisMonth: number };
   currentPlan?: string;
   periodEnd?: number;
   bonus?: { remainingSeconds: number; nextExpiresAt: number | null };
@@ -268,14 +269,9 @@ export default function DashboardPage() {
               ),
             },
             {
-              label: t("dashboard.videosThisMonth"),
-              value: String(videos?.thisMonth ?? 0),
-              foot: [
-                t("dashboard.completedCount", { count: videos?.completed ?? 0 }),
-                videos?.processing ? t("dashboard.processingCount", { count: videos.processing }) : null,
-              ]
-                .filter(Boolean)
-                .join(" · "),
+              label: t("dashboard.projectsThisMonth"),
+              value:
+                videos && videos.total >= 0 ? `${videos.thisMonth} / ${videos.total}` : t("dashboard.unlimited"),
             },
           ]}
         />

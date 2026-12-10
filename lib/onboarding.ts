@@ -86,7 +86,7 @@ type SeatProduct = {
 
 /**
  * You plus everyone you invited is the seat count, and the base bundle is the
- * floor (Business: 3). VAT rounds half-up once on the supply total, the way
+ * floor (Business: 1). VAT rounds half-up once on the supply total, the way
  * the server's quote engine does; the quote it returns is still the price.
  */
 export function seatPlan(product: SeatProduct, invitees: number) {
