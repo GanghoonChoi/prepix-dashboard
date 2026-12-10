@@ -53,13 +53,13 @@ export const PLAN_COPY: Record<Lang, Record<string, PlanCopy>> = {
       desc: "For a creator just getting started",
       quota: { amount: "180 min", per: "/ mo", note: "Footage read per month, measured on the uploaded original" },
       includes: "Everything in Free",
-      features: ["Unlimited plans & rough cuts", "Unlimited Agent chat edits", "5 projects a month", "No watermark"],
+      features: ["Unlimited plans & rough cuts", "Agent editing: a monthly allowance", "5 projects a month", "No watermark"],
     },
     creator: {
       desc: "For the full-time solo creator shipping one or two a week",
       quota: { amount: "300 min", per: "/ mo", note: "Footage read per month, measured on the uploaded original" },
       includes: "Everything in Light",
-      features: ["Unlimited projects"],
+      features: ["Agent editing: 3× Light", "Unlimited projects"],
     },
     business: {
       desc: "For in-house content teams and agencies making more video, faster",
@@ -68,7 +68,7 @@ export const PLAN_COPY: Record<Lang, Record<string, PlanCopy>> = {
       features: [
         "3TB shared team storage",
         "Source analysis and one plan included",
-        "Unlimited Agent edits of the same source and projects",
+        "Agent editing: 5× Light per seat",
         "Owner, Admin and Editor each use a paid seat",
         "Free Viewers up to the paid seat count",
         "100GB storage packs: $5 plus tax, once or recurring",
@@ -87,13 +87,13 @@ export const PLAN_COPY: Record<Lang, Record<string, PlanCopy>> = {
       desc: "가볍게 시작하는 크리에이터",
       quota: { amount: "180분", per: "/ 월", note: "월 원본 처리량 (분석 요청한 원본 길이 기준)" },
       includes: "Free의 모든 기능 포함",
-      features: ["원본마다 분석·기획안 1회 포함", "Agent 채팅 편집 무제한", "프로젝트 월 5개", "워터마크 삭제"],
+      features: ["원본마다 분석·기획안 1회 포함", "에이전트 편집 월 기본량", "프로젝트 월 5개", "워터마크 삭제"],
     },
     creator: {
       desc: "조연출 없이 주 1–2편을 만드는 1인 풀타임 크리에이터",
       quota: { amount: "300분", per: "/ 월", note: "월 원본 처리량 (분석 요청한 원본 길이 기준)" },
       includes: "Light의 모든 기능 포함",
-      features: ["프로젝트 개수 무제한"],
+      features: ["에이전트 편집 Light의 3배", "프로젝트 개수 무제한"],
     },
     business: {
       desc: "더 많은 영상을 효율적으로 제작하고 싶은 사내 콘텐츠 제작팀과 에이전시",
@@ -102,7 +102,7 @@ export const PLAN_COPY: Record<Lang, Record<string, PlanCopy>> = {
       features: [
         "팀 공용 3TB 저장공간",
         "원본 분석·기획안 1회 포함",
-        "같은 원본의 Agent 편집·프로젝트 수 무제한",
+        "에이전트 편집 좌석당 Light의 5배",
         "Owner·Admin·Editor 각각 유료 1석",
         "유료 좌석 수만큼 Viewer 무료",
         "100GB 추가 5,800원 + 부가세, 일회성·정기 동일",
