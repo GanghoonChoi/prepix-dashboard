@@ -38,3 +38,9 @@ test("week-only limit shows the week percent and the weekly reset alone", () => 
 test("both null gives null", () => {
   assert.equal(agentUsageLine({ ...base, weekPct: null, monthPct: null }, "ko"), null);
 });
+
+test("a missing pct field is treated like null, never printed as undefined%", () => {
+  const { weekPct: _w, ...noWeek } = base;
+  assert.deepEqual(agentUsageLine(noWeek as AgentMeter, "en"), { value: "12%", foot: "resets Jan 1" });
+  assert.equal(agentUsageLine({ ...base, weekPct: undefined, monthPct: undefined } as unknown as AgentMeter, "en"), null);
+});
