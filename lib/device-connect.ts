@@ -117,6 +117,39 @@ export function readAttributionId(): string | undefined {
 }
 
 /**
+ * Whose hand-off a sign-up on this page is finishing.
+ *
+ * The app and prepix chat both send a new person here through `/connect`, and
+ * the sign-in and sign-up screens keep that address as `returnTo`. The
+ * redirect in it says which of the two is waiting. Sent with the sign-up so
+ * the account records where it began (the backend's `users.signup_surface`),
+ * a property like `px_aid` and nothing more: the backend drops anything else.
+ */
+export function signupViaOf(
+  returnTo: string | null | undefined,
+): "desktop" | "kakao-chat" | undefined {
+  if (!returnTo) return undefined;
+  let redirect: string | null;
+  try {
+    const target = new URL(returnTo, "https://dashboard.prepix.ai");
+    if (target.pathname !== "/connect") return undefined;
+    redirect = target.searchParams.get("redirect_uri");
+  } catch {
+    return undefined;
+  }
+  if (!redirect || !parseAppRedirect(redirect)) return undefined;
+  return isChatRedirect(redirect) ? "kakao-chat" : "desktop";
+}
+
+/** `signupViaOf` for the page being shown. */
+export function readSignupVia(): "desktop" | "kakao-chat" | undefined {
+  if (typeof window === "undefined") return undefined;
+  return signupViaOf(
+    new URLSearchParams(window.location.search).get("returnTo"),
+  );
+}
+
+/**
  * Build the URL to send the browser back to.
  *
  * `state` goes back untouched so the app can tell its own in-flight request

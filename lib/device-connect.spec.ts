@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildCallbackUrl, parseAppRedirect, readConnectRequest } from "./device-connect";
+import { buildCallbackUrl, parseAppRedirect, readConnectRequest, signupViaOf } from "./device-connect";
 
 // `/connect` hands out a live session in exchange for a redirect target the
 // CALLER supplies. If that target can be anything, the page is an open redirect
@@ -104,4 +104,21 @@ test("refuses a missing or short state", () => {
     ),
     null,
   );
+});
+
+// A sign-up inside a hand-off records who sent the person: the redirect in the
+// page's returnTo says whether the app or prepix chat is waiting.
+test("a sign-up names the hand-off it is finishing", () => {
+  const connect = (redirect: string) =>
+    "/connect?" + new URLSearchParams({ redirect_uri: redirect, state: "s", code_challenge: "c" });
+  assert.equal(signupViaOf(connect("prepix://auth/callback")), "desktop");
+  assert.equal(signupViaOf(connect("http://127.0.0.1:53219/callback")), "desktop");
+  assert.equal(signupViaOf(connect("https://chat.prepix.ai/auth/callback")), "kakao-chat");
+  // prepix chat and the site's form send the dashboard's address whole
+  assert.equal(
+    signupViaOf("https://dashboard.prepix.ai" + connect("https://chat.prepix.ai/auth/callback")),
+    "kakao-chat",
+  );
+  for (const other of [null, undefined, "", "/dashboard", "/start?step=app", connect("https://evil.example/cb"), "/connect", "http://["])
+    assert.equal(signupViaOf(other), undefined, String(other));
 });
