@@ -1,6 +1,6 @@
 import { apiClient } from "../client";
 import { clearSignedIn } from "@/lib/account-hint";
-import { readAttributionId } from "@/lib/device-connect";
+import { readAttributionId, readSignupVia } from "@/lib/device-connect";
 import { purgeReviewLocalData } from "@/lib/b2b-reviews/operations";
 
 export interface LoginRequest {
@@ -57,12 +57,17 @@ export const authService = {
     the browser has one, so the backend can record which web visit an account
     came from (`user_signed_up`). Read here rather than by each caller, so no
     sign-up door forgets it. A property only — never an alias or merge.
+
+    `via` rides the same way: inside a `/connect` hand-off it says whether the
+    app or prepix chat sent this person to sign up (`readSignupVia`).
   */
   register: async (data: RegisterRequest): Promise<RegisterResponse> => {
     const attributionId = readAttributionId();
+    const via = readSignupVia();
     const response = await apiClient.post("/auth/register", {
       ...data,
       ...(attributionId ? { attributionId } : {}),
+      ...(via ? { via } : {}),
     });
     return response.data.data;
   },
@@ -74,9 +79,11 @@ export const authService = {
 
   googleLogin: async (idToken: string): Promise<LoginResponse> => {
     const attributionId = readAttributionId();
+    const via = readSignupVia();
     const response = await apiClient.post("/auth/google", {
       idToken,
       ...(attributionId ? { attributionId } : {}),
+      ...(via ? { via } : {}),
     });
     return response.data.data;
   },
