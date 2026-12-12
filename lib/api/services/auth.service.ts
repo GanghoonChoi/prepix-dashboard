@@ -164,6 +164,17 @@ export const authService = {
     return response.data.data;
   },
 
+  /** The remote MCP consent screen (/oauth/authorize): who is asking, then the person's answer. */
+  oauthClient: async (clientId: string, redirectUri: string): Promise<{ name: string; redirectHost: string }> => {
+    const response = await apiClient.get("/oauth/client", { params: { client_id: clientId, redirect_uri: redirectUri } });
+    return response.data.data;
+  },
+
+  oauthAuthorize: async (params: Record<string, string | boolean>): Promise<{ redirectTo: string }> => {
+    const response = await apiClient.post("/oauth/authorize", params);
+    return response.data.data;
+  },
+
   logout: () => {
     let userId: string | null = null;
     try {

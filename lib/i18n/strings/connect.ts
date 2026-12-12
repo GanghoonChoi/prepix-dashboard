@@ -1,4 +1,4 @@
-// The desktop handoff screen (/connect). Namespace: connect.*
+// The desktop handoff screen (/connect), namespace connect.*; the remote MCP consent screen (/oauth/authorize), oauth.*
 import type { Lang } from "../config";
 
 export const connect: Record<Lang, Record<string, string>> = {
@@ -33,6 +33,18 @@ export const connect: Record<Lang, Record<string, string>> = {
     "session.failedTitle": "That sign-in link has expired",
     "session.failedBody":
       "It only works once, and only for a couple of minutes. Sign in again and you will come straight back.",
+
+    "oauth.title": "Connect {app} to Prepix",
+    "oauth.subtitle":
+      "{app} will edit your projects through the Prepix app signed in to this account. The app needs to be open while it works.",
+    "oauth.accountLabel": "Account",
+    "oauth.allow": "Allow",
+    "oauth.deny": "Cancel",
+    "oauth.working": "Connecting…",
+    "oauth.note": "After you allow, you go back to {host}. Signing out of the Prepix app stops it.",
+    "oauth.failed": "Could not connect. Go back to {app} and try again.",
+    "oauth.invalidTitle": "This link cannot be used",
+    "oauth.invalidBody": "The app that sent you here is not registered, or the link was altered. Start the connection again from that app.",
   },
   ko: {
     "connect.accountChanged": "계정이 변경되었습니다. 이메일을 확인하고 다시 연결해 주세요.",
@@ -65,5 +77,17 @@ export const connect: Record<Lang, Record<string, string>> = {
     "session.failedTitle": "로그인 링크가 만료됐습니다",
     "session.failedBody":
       "한 번만, 그리고 몇 분 동안만 쓸 수 있습니다. 다시 로그인하면 바로 여기로 돌아옵니다.",
+
+    "oauth.title": "{app} 연결 허용",
+    "oauth.subtitle":
+      "{app}에서 이 계정으로 로그인된 Prepix 앱을 통해 프로젝트를 편집합니다. 작업하는 동안 Prepix 앱이 켜져 있어야 합니다.",
+    "oauth.accountLabel": "계정",
+    "oauth.allow": "허용",
+    "oauth.deny": "취소",
+    "oauth.working": "연결하는 중…",
+    "oauth.note": "허용하면 {host} 페이지로 돌아갑니다. Prepix 앱에서 로그아웃하면 연결이 멈춥니다.",
+    "oauth.failed": "연결하지 못했습니다. {app}에서 다시 시도해주세요.",
+    "oauth.invalidTitle": "사용할 수 없는 링크입니다",
+    "oauth.invalidBody": "이 링크를 보낸 앱이 등록되지 않았거나 주소가 바뀌었습니다. 그 앱에서 연결을 다시 시작해주세요.",
   },
 };
