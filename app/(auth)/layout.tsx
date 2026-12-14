@@ -1,7 +1,6 @@
-import Link from "next/link";
 import Script from "next/script";
 import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
-import { Lockup } from "@/components/brand";
+import { HomeLockup } from "@/components/brand";
 
 export default function AuthLayout({
   children,
@@ -20,9 +19,7 @@ export default function AuthLayout({
       <div className="flex flex-1 flex-col">
         {/* Mobile logo */}
         <div className="flex h-14 items-center px-6 lg:hidden">
-          <Link href="/" className="flex items-center gap-2">
-            <Lockup />
-          </Link>
+          <HomeLockup />
         </div>
 
         <div className="flex flex-1 items-center justify-center px-6 py-12">

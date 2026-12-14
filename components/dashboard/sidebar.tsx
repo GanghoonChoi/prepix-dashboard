@@ -28,7 +28,7 @@ import {
 import { useI18n } from "@/lib/i18n/context";
 import { legalUrl } from "@/lib/i18n/config";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { Lockup } from "@/components/brand";
+import { HomeLockup } from "@/components/brand";
 import { NAV_GROUPS, navActive, type NavIcon } from "@/lib/workspaces/nav";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import type { Profile } from "@/lib/api/services/user.service";
@@ -60,9 +60,7 @@ export function Sidebar({
   return (
     <aside className="fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-border bg-surface">
       <div className="flex h-12 shrink-0 items-center justify-between px-4">
-        <Link href="/dashboard" onClick={onClose} aria-label="Prepix">
-          <Lockup className="[&_svg:first-child]:h-4 [&_svg:last-child]:h-3" />
-        </Link>
+        <HomeLockup className="[&_svg:first-child]:h-4 [&_svg:last-child]:h-3" />
         {onClose && (
           <button
             type="button"
