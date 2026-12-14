@@ -1,5 +1,8 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/context";
+import { homeUrl } from "@/lib/i18n/config";
+
 /**
  * PREPIX, as artwork.
  *
@@ -81,5 +84,16 @@ export function Lockup({ className, title = "Prepix" }: MarkProps) {
       <PrepixSymbol className="h-5 w-auto" />
       <Wordmark className="h-4 w-auto" />
     </span>
+  );
+}
+
+/** The lockup as a link to the homepage, in the reader's language. Every
+ *  logo on the dashboard goes there, the same as the site's own header. */
+export function HomeLockup({ className }: { className?: string }) {
+  const { lang } = useI18n();
+  return (
+    <a href={homeUrl(lang)} aria-label="Prepix" className="flex items-center">
+      <Lockup className={className} />
+    </a>
   );
 }

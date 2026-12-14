@@ -30,6 +30,10 @@ export function legalUrl(lang: Lang, page: LegalPage): string {
     : `${HOMEPAGE}/legal/${page}`;
 }
 
+export function homeUrl(lang: Lang): string {
+  return lang === "ko" ? `${HOMEPAGE}/ko` : HOMEPAGE;
+}
+
 export function downloadUrl(lang: Lang): string {
   return lang === "ko" ? `${HOMEPAGE}/ko/download` : `${HOMEPAGE}/download`;
 }
