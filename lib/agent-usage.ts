@@ -9,6 +9,14 @@ export type AgentMeter = {
   unlimited: boolean;
 };
 
+/** The day agent use resets, always in Seoul time: "12월 28일" / "Dec 28". */
+export const agentResetDay = (at: number | string, lang: Lang) =>
+  new Date(at).toLocaleDateString(lang === "ko" ? "ko-KR" : "en-US", {
+    timeZone: "Asia/Seoul",
+    month: lang === "ko" ? "long" : "short",
+    day: "numeric",
+  });
+
 /** Home tile and usage-card line for agent editing. Percent only, never money. */
 export function agentUsageLine(
   agent: AgentMeter | undefined,
@@ -17,13 +25,7 @@ export function agentUsageLine(
   if (!agent || agent.unlimited) return null;
   const { weekPct, monthPct } = agent;
   if (weekPct == null && monthPct == null) return null;
-  const fmt = (ms: number) =>
-    new Date(ms).toLocaleDateString(lang === "ko" ? "ko-KR" : "en-US", {
-      timeZone: "Asia/Seoul",
-      month: lang === "ko" ? "long" : "short",
-      day: "numeric",
-    });
-  const resets = (ms: number) => (lang === "ko" ? `${fmt(ms)} 초기화` : `resets ${fmt(ms)}`);
+  const resets = (ms: number) => (lang === "ko" ? `${agentResetDay(ms, lang)} 초기화` : `resets ${agentResetDay(ms, lang)}`);
   // Only the limits that exist are named: no weekly limit, no "this week".
   if (weekPct == null) return { value: `${monthPct}%`, foot: resets(agent.monthResetsAt) };
   if (monthPct == null) return { value: `${weekPct}%`, foot: resets(agent.weekResetsAt) };

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { UseOverlayStateReturn } from "@heroui/react";
-import { BadgePercent, Clock, Lock, Ticket } from "lucide-react";
+import { BadgePercent, Clock, Lock, RotateCcw, Ticket } from "lucide-react";
 import { Dialog } from "@/components/dialog";
 import { useI18n } from "@/lib/i18n/context";
 import {
@@ -12,6 +12,7 @@ import {
 } from "@/lib/api/services/coupon.service";
 import { Button, Field, Notice, inputClass } from "@/components/ui";
 import { formatMoney } from "@/lib/format";
+import { agentResetDay } from "@/lib/agent-usage";
 
 type Step = "enter" | "review" | "done";
 
@@ -199,7 +200,9 @@ export function CouponDialog({
                       price: formatMoney(benefit.amount, lang),
                       date: lastDay(benefit.until),
                     })
-                  : t("coupon.doneDiscount", { percent: String(benefit.percent), date: date(benefit.expiresAt) })}
+                  : benefit.kind === "agent_reset"
+                    ? t("coupon.doneReset")
+                    : t("coupon.doneDiscount", { percent: String(benefit.percent), date: date(benefit.expiresAt) })}
           </Notice>
           <div className="mt-6 flex justify-end gap-3">
             {benefit.kind === "discount" || (benefit.kind === "price_lock" && !benefit.subscribed) ? (
@@ -243,7 +246,7 @@ function BenefitCard({
 }) {
   const { t, lang } = useI18n();
   const Icon =
-    benefit.kind === "plan_pass" ? Ticket : benefit.kind === "minutes" ? Clock : benefit.kind === "price_lock" ? Lock : BadgePercent;
+    benefit.kind === "plan_pass" ? Ticket : benefit.kind === "minutes" ? Clock : benefit.kind === "price_lock" ? Lock : benefit.kind === "agent_reset" ? RotateCcw : BadgePercent;
 
   let title: string;
   let lines: string[];
@@ -270,6 +273,12 @@ function BenefitCard({
         ? [t(benefit.subscribed ? "coupon.lockLineMinutesNow" : "coupon.lockLineMinutes", { minutes })]
         : []),
       t("coupon.lockLineAfter"),
+    ];
+  } else if (benefit.kind === "agent_reset") {
+    title = t("coupon.resetTitle");
+    lines = [
+      t("coupon.resetLine1", { pct: String(benefit.usedPct) }),
+      t("coupon.resetLine2", { date: agentResetDay(benefit.resetsAt, lang) }),
     ];
   } else {
     title = t("coupon.discountTitle", { plan: benefit.planName, percent: String(benefit.percent) });
