@@ -23,7 +23,7 @@ function StudioGoogle() {
   if (!request || !process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) {
     return <Notice tone="danger">앱에서 구글 로그인을 다시 시작해 주세요.</Notice>;
   }
-  const { state, codeChallenge } = request;
+  const { state, codeChallenge, mobile } = request;
 
   // Always require an explicit Google account selection for this request.
   async function connect(user: unknown) {
@@ -38,7 +38,7 @@ function StudioGoogle() {
         codeChallenge,
         attributionId: readAttributionId(),
       });
-      const url = studioCallback(state, code);
+      const url = studioCallback(state, code, mobile);
       setLink(url);
       window.location.replace(url);
     } catch {
