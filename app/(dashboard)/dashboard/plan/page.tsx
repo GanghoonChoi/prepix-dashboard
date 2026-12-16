@@ -62,6 +62,8 @@ export default function PlanPage() {
   // What coupons currently give this account. A page that cannot load them
   // still works — they are an addition, not the plan.
   const [benefits, setBenefits] = useState<CouponBenefits | null>(null);
+  // Bumped when a coupon is applied, so the usage figures are read again.
+  const [usageRead, setUsageRead] = useState(0);
   // From a `/redeem?code=` link, carried through sign-in.
   const [linkedCoupon, setLinkedCoupon] = useState<string | null>(null);
 
@@ -145,6 +147,7 @@ export default function PlanPage() {
   // After a coupon is applied: the plan, its prices and the benefits list can
   // all have changed. Not a full reload — the dialog is still showing.
   const refreshAfterCoupon = () => {
+    setUsageRead((n) => n + 1);
     Promise.all([subscriptionService.getCurrent(), subscriptionService.getPlans()])
       .then(([sub, catalog]) => {
         setCurrentSub(sub);
@@ -590,7 +593,7 @@ export default function PlanPage() {
         {/* What the plan gives and how much of it is left, in the same card. */}
         <div className="mt-5 space-y-3 border-t border-border pt-4">
           <h3 className="text-sm font-medium">{t("usage.title")}</h3>
-          <UsageSection />
+          <UsageSection key={usageRead} />
         </div>
         {/* The coupon row: what coupons give, and where to add one. Each
             benefit with when it runs out — a benefit with no date is how

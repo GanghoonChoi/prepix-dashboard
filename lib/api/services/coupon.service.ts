@@ -9,7 +9,9 @@ export type CouponRefusal =
   | "not_for_this_account"
   | "new_accounts_only"
   | "already_on_plan"
-  | "already_subscribed";
+  | "already_subscribed"
+  | "paid_plans_only"
+  | "nothing_to_reset";
 
 export type CouponBenefit =
   | { kind: "plan_pass"; plan: string; planName: string; days: number; startsAt: string; endsAt: string }
@@ -25,7 +27,9 @@ export type CouponBenefit =
       minutes: number | null;
       until: string;
       subscribed: boolean;
-    };
+    }
+  // This period's agent use goes from `usedPct` to 0; the next reset stays at `resetsAt`.
+  | { kind: "agent_reset"; usedPct: number; resetsAt: string };
 
 export type CouponPreview =
   | { valid: true; benefit: CouponBenefit }
@@ -41,6 +45,7 @@ export interface CouponBenefits {
 const REFUSALS: readonly CouponRefusal[] = [
   "not_found", "expired", "used_up", "already_redeemed",
   "not_for_this_account", "new_accounts_only", "already_on_plan", "already_subscribed",
+  "paid_plans_only", "nothing_to_reset",
 ];
 
 /** A refusal from redeem arrives as a 400 whose message is the same key preview uses. */
