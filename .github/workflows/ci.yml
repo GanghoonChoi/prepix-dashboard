@@ -165,7 +165,7 @@ jobs:
         working-directory: prepix-dashboard
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/report.json
-          # b2b-legal-floor sets time and usage with `docker exec <container> psql`.
+          # renewal-consent sets the period with `docker exec <container> psql`.
           B2B_E2E_PG_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           pnpm exec playwright test --project ${{ matrix.mode }} --shard ${{ matrix.shard }} --reporter=list,json
