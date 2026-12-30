@@ -51,8 +51,10 @@ export function Receipt({ id }: { id: string }) {
   const r = receipt;
   const status = paymentStatus[r.status];
   const at = (iso: string) => `${formatDate(iso, lang)} ${formatTime(iso, lang)}`;
-  const item = `Prepix ${PLAN_NAMES[r.plan] ?? r.plan} ${
-    r.kind === "upgrade"
+  const item = `Prepix ${r.kind === "credits" ? c("크레딧", "credits") : PLAN_NAMES[r.plan] ?? r.plan} ${
+    r.kind === "credits"
+      ? c("충전", "top-up")
+      : r.kind === "upgrade"
       ? c("업그레이드 차액", "upgrade difference")
       : r.interval === "year"
         ? c("연간 구독", "annual subscription")

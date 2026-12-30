@@ -111,3 +111,48 @@ test("Creator → Light waits for the renewal; the current plan's card takes it 
     { newPlanId: "creator", interval: "month" },
   ]);
 });
+
+test("credits: nothing before they are on sale; then a top-up charges once even when its answer is lost, and an unused one is refunded", async ({ page, request }) => {
+  const email = await account(request);
+  await serve(page, () => subscribed("creator"), () => ({}));
+  const packs = [
+    { id: "c200", usd: 15, amount: 20250, credits: 200, bonusPercent: 0 },
+    { id: "c530", usd: 37, amount: 49950, credits: 530, bonusPercent: 7 },
+  ];
+  const lot = { id: crypto.randomUUID(), credits: 530, remaining: 530, amount: 49950, boughtAt: "2027-01-02T00:00:00Z", expiresAt: "2028-01-02T03:00:00Z", refundable: true };
+  let state = { onSale: false, canBuy: false, packs, available: 0, lots: [] as (typeof lot)[] };
+  const keys: string[] = [];
+  await page.route(/\/v2\/credits$/, (route) => route.fulfill({ json: { data: state } }));
+  await page.route(/\/v2\/credits\/purchase$/, (route) => {
+    const body = route.request().postDataJSON() as { requestKey: string; pack: string; amount: number };
+    expect([body.pack, body.amount]).toEqual(["c530", 49950]);
+    keys.push(body.requestKey);
+    if (keys.length === 1) return route.fulfill({ status: 409, json: { statusCode: 409, message: "CREDIT_PURCHASE_PENDING" } });
+    state = { ...state, available: 530, lots: [lot] };
+    return route.fulfill({ json: { data: state } });
+  });
+  await page.route(/\/v2\/credits\/lots\/[^/]+\/refund$/, (route) => {
+    state = { ...state, available: 0, lots: [] };
+    return route.fulfill({ json: { data: state } });
+  });
+  await login(page, email);
+  await expect(page.getByText("87,750원 결제")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "크레딧", exact: true })).toHaveCount(0);
+
+  state = { ...state, onSale: true, canBuy: true };
+  await page.reload();
+  await page.getByRole("button", { name: /530크레딧/ }).click();
+  const dialog = page.getByRole("dialog", { name: "530크레딧 충전" });
+  await expect(dialog).toContainText("49,950원(부가세 포함)");
+  await dialog.getByRole("button", { name: "49,950원 결제" }).click();
+  await expect(page.getByText(/두 번 결제되지 않아요/)).toBeVisible();
+  await dialog.getByRole("button", { name: "49,950원 결제" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(new Set(keys).size).toBe(1);
+  await expect(page.getByText("530 / 530 남음")).toBeVisible();
+  await page.screenshot({ path: "/tmp/prepix-credits.png", fullPage: true });
+
+  await page.getByRole("button", { name: "환불", exact: true }).click();
+  await page.getByRole("dialog", { name: "크레딧을 환불할까요?" }).getByRole("button", { name: "환불", exact: true }).click();
+  await expect(page.getByText("530 / 530 남음")).toHaveCount(0);
+});

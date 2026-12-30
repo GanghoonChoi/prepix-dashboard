@@ -19,6 +19,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { RefundRequestCard } from "@/components/dashboard/refund-request-card";
 import { legalUrl } from "@/lib/i18n/config";
 import { CouponDialog } from "@/components/dashboard/coupon-dialog";
+import { CreditsCard } from "@/components/dashboard/credits-card";
 import { UsageSection } from "@/components/dashboard/usage-card";
 import { planTabs } from "@/components/dashboard/payment-history";
 import { useSearchParams } from "next/navigation";
@@ -830,6 +831,7 @@ export default function PlanPage() {
         </Block>
       )}
 
+      <CreditsCard />
 
       <CouponDialog
         state={couponModal}
