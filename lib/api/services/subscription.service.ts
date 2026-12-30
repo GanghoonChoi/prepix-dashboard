@@ -82,7 +82,7 @@ export interface SubscriptionPayment {
   currency: string;
   status: "paid" | "partial_cancelled" | "cancelled";
   /** 'upgrade': a mid-period price difference (never refunded under the 7/14-day rule). */
-  kind?: "subscription" | "upgrade";
+  kind?: "subscription" | "upgrade" | "credits";
   cancelledAmount: number;
   method: "card" | "kakaopay";
   cardCompany: string | null;
