@@ -110,7 +110,7 @@ test("business: team name, invitations held until payment, pay later lands on th
 
   await expect(page.getByRole("heading", { name: "결제 내용을 확인해 주세요" })).toBeVisible();
   await expect(page.getByText("2석", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "해외 결제: 좌석당 월 $129 + 세금" })).toHaveAttribute("href", /currency=USD&seats=2/);
+  await expect(page.getByRole("link", { name: "해외 결제: 좌석당 월 $115 + 세금" })).toHaveAttribute("href", /currency=USD&seats=2/);
   await expect(page.getByText("결제가 끝나면 1명에게 초대 메일을 보내 드릴게요.")).toBeVisible();
   await page.getByRole("button", { name: "나중에 결제할게요", exact: true }).click();
 

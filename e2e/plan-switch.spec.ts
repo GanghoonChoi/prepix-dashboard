@@ -22,9 +22,9 @@ async function login(page: Page, email: string) {
 
 const month = (id: string, amount: number) => [{ interval: "month", currency: "KRW", unitAmount: amount, launchDiscountPercent: 0 }];
 const plans = [
-  { id: "free", displayName: "Free", status: "active", displayOrder: 0, inferenceSecondsPerMonth: 3600, videosPerMonth: -1, storageLimitBytes: -1, prices: [] },
-  { id: "light", displayName: "Light", status: "active", displayOrder: 1, inferenceSecondsPerMonth: 10800, videosPerMonth: -1, storageLimitBytes: -1, prices: month("light", 29900) },
-  { id: "creator", displayName: "Creator", status: "active", displayOrder: 2, inferenceSecondsPerMonth: 18000, videosPerMonth: -1, storageLimitBytes: -1, prices: month("creator", 49900) },
+  { id: "free", displayName: "Free", status: "active", displayOrder: 0, inferenceSecondsPerMonth: 1800, videosPerMonth: 1, storageLimitBytes: -1, prices: [] },
+  { id: "light", displayName: "Light", status: "active", displayOrder: 1, inferenceSecondsPerMonth: 10800, videosPerMonth: -1, storageLimitBytes: -1, prices: month("light", 60750) },
+  { id: "creator", displayName: "Creator", status: "active", displayOrder: 2, inferenceSecondsPerMonth: 18000, videosPerMonth: -1, storageLimitBytes: -1, prices: month("creator", 87750) },
 ];
 const subscribed = (plan: string, scheduledPlan: string | null = null) => ({
   plan,
@@ -54,23 +54,32 @@ test("Light → Creator: the dialog says the amount, minutes, dates and refund t
   await serve(page, () => subscribed(plan), (body) => {
     asked.push(body);
     plan = "creator";
-    return { plan: "creator", scheduledPlan: null, charged: 20000 };
+    return { plan: "creator", scheduledPlan: null, charged: 27000 };
   });
   await login(page, email);
 
   await page.getByRole("button", { name: "Creator로 업그레이드" }).click();
   const dialog = page.getByRole("dialog", { name: "Creator로 업그레이드" });
-  await expect(dialog).toContainText("오늘 20,000원을 결제하면 Creator로 즉시 바뀌어요");
+  await expect(dialog).toContainText("오늘 27,000원을 결제하면 Creator로 즉시 바뀌어요");
   await expect(dialog).toContainText("추가 120분은");
   await expect(dialog).toContainText("10월 31일까지");
   await expect(dialog).toContainText("다음 정기 결제일은 2026년 11월 1일이에요");
   // Refunds: the difference goes with the period's payment (2026-10-01), same band.
   await expect(dialog).toContainText("이번 기간 구독 결제(2026년 10월 1일)와 같은 환불 기준을 따라요");
   await expect(dialog).toContainText("7일 이내 전액, 14일 이내 50%");
-  await dialog.getByRole("button", { name: "20,000원 결제하고 업그레이드" }).click();
+  await dialog.getByRole("button", { name: "27,000원 결제하고 업그레이드" }).click();
 
   await expect(page.getByText("Creator로 바꿨어요")).toBeVisible();
-  expect(asked).toEqual([{ newPlanId: "creator", interval: "month", amount: 20000 }]);
+  expect(asked).toEqual([{ newPlanId: "creator", interval: "month", amount: 27000 }]);
+});
+
+test("the cards show the policy's dollar price and the won it will charge", async ({ page, request }) => {
+  const email = await account(request);
+  await serve(page, () => subscribed("light"), () => ({}));
+  await login(page, email);
+  for (const text of ["$45", "$64", "$65", "$93"]) await expect(page.getByText(text, { exact: true })).toBeVisible();
+  // Beside the discount badge, in the same line.
+  for (const text of ["60,750원 결제", "87,750원 결제"]) await expect(page.getByText(text)).toBeVisible();
 });
 
 test("Creator → Light waits for the renewal; the current plan's card takes it back", async ({ page, request }) => {
@@ -87,7 +96,7 @@ test("Creator → Light waits for the renewal; the current plan's card takes it 
   await page.getByRole("button", { name: "다음 결제일부터 변경" }).click();
   const dialog = page.getByRole("dialog", { name: "다음 결제일부터 Light로 변경" });
   await expect(dialog).toContainText("Creator 권한과 남은 처리량을 그대로");
-  await expect(dialog).toContainText("Light 29,900원을 결제하고 180분을 새로 드려요");
+  await expect(dialog).toContainText("Light 60,750원을 결제하고 180분을 새로 드려요");
   await expect(dialog).toContainText("이번 결제분이 환불되지는 않아요");
   await dialog.getByRole("button", { name: "변경 예약" }).click();
 

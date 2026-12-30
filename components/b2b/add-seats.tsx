@@ -58,7 +58,8 @@ export function AddSeats({
         if (!commerce.configured || !period?.product) throw new Error("B2B_QUOTE_PERIOD_CHANGED");
         const result = await b2bService.purchaseQuote(workspaceId, {
           requestKey: crypto.randomUUID(),
-          productVersion: commerce.product.version,
+          // The terms this period was bought at, as automatic seat charges use.
+          productVersion: period.product.version,
           target: "current",
           renewal: "automatic",
           sourcePeriodId: period.id,

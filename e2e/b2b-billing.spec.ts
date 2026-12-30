@@ -304,7 +304,7 @@ test("a payment-window return confirms only in the scope that started it", async
   await expect(page.getByText("반영 완료", { exact: true })).toBeVisible({ timeout: 30_000 });
 });
 
-test("USD Business shows $129 seats and $5 storage, keeps tax separate, and pins every payment to the signed-in account", async ({ page, request }) => {
+test("USD Business on the terms before 2026-12-23 keeps $129 seats and $5 storage, keeps tax separate, and pins every payment to the signed-in account", async ({ page, request }) => {
   const owner = await account(request, "usd-billing-ui");
   const id = await team(request, owner.headers);
   type View = import("../lib/api/generated/b2b").InternationalBilling;
@@ -353,4 +353,17 @@ test("USD Business shows $129 seats and $5 storage, keeps tax separate, and pins
   expect(inputs.map(i => [i.action, i.quantity, i.renewal])).toEqual([["start", 1, "automatic"], ["storage", 1, "one_off"], ["storage", 1, "automatic"]]);
   expect(inputs.every(i => !!i.account)).toBe(true);
   await page.screenshot({ path: "/tmp/prepix-b2b-usd-plan.png", fullPage: true });
+});
+
+test("USD Business today: $115 a seat, and no storage to buy on its own", async ({ page, request }) => {
+  const owner = await account(request, "usd-billing-now");
+  const id = await team(request, owner.headers);
+  const view: import("../lib/api/generated/b2b").InternationalBilling = { available: true, currency: "USD", seatCents: 11500, storagePackCents: null, pending: null, payments: [],
+    account: { seats: 2, storagePacks: 0, cancelAtEnd: false, accessActive: true, revision: 0, syncPending: false, status: "active", renewsAt: new Date(Date.now() + 30 * 86400000).toISOString() } };
+  await page.route(`${api}/v2/workspaces/${id}/b2b/international**`, (route) => route.fulfill({ json: { data: view } }));
+  await login(page, owner.email, `/dashboard/workspaces/${id}/plan?currency=USD`);
+  await expect(page.getByText("좌석당 월 $115 · 최소 1석 · 세금 별도", { exact: true })).toBeVisible();
+  await expect(page.getByText("다음 월 결제 $230.00 + 세금", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "저장공간 추가" })).toHaveCount(0);
+  await expect(page.getByText("유지할 100GB 추가분")).toHaveCount(0);
 });

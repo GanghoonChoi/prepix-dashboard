@@ -283,7 +283,8 @@ export type InternationalBilling = {
   available: boolean;
   currency: "USD";
   seatCents: number;
-  storagePackCents: number;
+  /** What the team's own version charges; null = that version sells no packs. */
+  storagePackCents: number | null;
   account: null | {
     seats: number; storagePacks: number; cancelAtEnd: boolean;
     accessActive: boolean;
@@ -309,14 +310,19 @@ export type TeamProduct = {
     storageBytes: number;
     transferBytes: number;
   };
-  extraSeat: { supplyKrw: number };
+  // storageBytes: what each seat beyond the base adds to the team's storage.
+  // Absent on versions before 2026-12-23, whose storage did not grow with seats.
+  extraSeat: { supplyKrw: number; storageBytes?: number };
+  // Projects one paid seat adds to the team's month. Absent = no limit.
+  seatProjects?: number;
   // Q: AI units one paid seat carries for one period (P17 sets the value).
   seatAiUnits: number;
+  // null = extra storage is not sold (2026-12-23 policy).
   storagePack: {
     supplyKrw: number;
     bytes: number;
     currentPricing: "full_pack" | "remaining_time";
-  };
+  } | null;
   settlement: {
     vatBasisPoints: number;
     moneyRounding: Rounding;

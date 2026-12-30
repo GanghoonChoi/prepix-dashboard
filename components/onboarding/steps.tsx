@@ -195,7 +195,7 @@ export function UseStep({
       icon: Users,
       title: ["With my team", "팀과 함께 쓸게요"],
       body: ["Share projects and review together.", "프로젝트를 공유하고 함께 검토해요."],
-      badge: ["KRW 129,000/seat/mo", "1인 월 129,000원"],
+      badge: ["$115/seat/mo", "1인 월 $115"],
     },
   ];
   return (
@@ -818,7 +818,7 @@ export function PayStep({
       )}
       <p className="text-sm text-muted">
         <Link className="underline underline-offset-2" href={`/dashboard/workspaces/${workspaceId}/plan?${new URLSearchParams({ return: returnTo, currency: "USD", seats: String(plan.seats) })}`}>
-          {copy("International billing: $129 per seat/month plus tax", "해외 결제: 좌석당 월 $129 + 세금")}
+          {copy("International billing: $115 per seat/month plus tax", "해외 결제: 좌석당 월 $115 + 세금")}
         </Link>
       </p>
       <StepActions
