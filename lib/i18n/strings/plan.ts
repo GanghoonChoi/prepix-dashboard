@@ -35,6 +35,8 @@ export const plan: Record<Lang, Record<string, string>> = {
     "plan.downgrade": "Downgrade",
     "plan.get": "Get {name}",
     "plan.popular": "Popular",
+    "plan.listDiscount": "{percent}% off",
+    "plan.chargedWon": "Charged as {amount}",
     "plan.current": "Current",
     "plan.checkoutUnavailable":
       "Checkout is not available right now. Please try again later.",
@@ -153,6 +155,8 @@ export const plan: Record<Lang, Record<string, string>> = {
     "plan.downgrade": "다운그레이드",
     "plan.get": "{name} 시작하기",
     "plan.popular": "인기",
+    "plan.listDiscount": "{percent}% 할인",
+    "plan.chargedWon": "{amount} 결제",
     "plan.current": "현재",
     "plan.checkoutUnavailable": "지금은 결제를 진행할 수 없어요. 잠시 후 다시 시도해 주세요.",
     "plan.checkoutFailed": "결제를 시작하지 못했어요",

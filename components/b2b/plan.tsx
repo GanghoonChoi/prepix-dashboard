@@ -267,7 +267,7 @@ function Plan({
   const estimate =
     product && seats !== null
       ? Math.round(
-          (product.base.supplyKrw + product.extraSeat.supplyKrw * Math.min(plan.extraSeats ?? extraNow, extraNow) + product.storagePack.supplyKrw * plan.storagePacks) *
+          (product.base.supplyKrw + product.extraSeat.supplyKrw * Math.min(plan.extraSeats ?? extraNow, extraNow) + (product.storagePack?.supplyKrw ?? 0) * plan.storagePacks) *
             (1 + product.settlement.vatBasisPoints / 10_000),
         )
       : null;

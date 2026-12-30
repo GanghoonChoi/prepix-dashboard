@@ -246,6 +246,8 @@ const errors: Record<string, [string, string]> = {
     "추가 수량을 확인해 주세요. 현재 기간에 추가할 항목은 하나 이상 선택해야 합니다.",
     "Check the quantities. Select at least one item when adding to the current period.",
   ],
+  B2B_STORAGE_NOT_SOLD: ["저장공간은 따로 판매하지 않습니다. 편집자 1명을 추가하면 1TB가 늘어납니다.", "Storage isn't sold on its own. Each editor you add brings 1TB."],
+  PROJECT_LIMIT_REACHED: ["이번 이용기간에 만들 수 있는 프로젝트를 모두 사용했습니다. 편집자 1명을 추가하면 20개가 늘어납니다.", "This period's projects are used up. Each editor you add brings 20 more."],
   B2B_QUOTE_AMOUNT_TOO_SMALL: [
     "남은 기간의 결제 금액이 너무 작습니다. 수량이나 다음 기간 구매를 확인해 주세요.",
     "The remaining-period amount is too small. Check the quantities or the next-period purchase.",

@@ -8,7 +8,7 @@ import {
   type CatalogPlan,
   type CurrentSubscription,
 } from "@/lib/api/services/subscription.service";
-import { PLAN_NAMES, PLAN_COPY, PLAN_STATUS_META, formatPrice, type PlanCopy } from "@/lib/constants/data";
+import { LIST_DISCOUNT_PERCENT, PLAN_NAMES, PLAN_COPY, PLAN_PRICES, PLAN_STATUS_META, formatPrice, type PlanCopy } from "@/lib/constants/data";
 import { useOverlayState } from "@heroui/react";
 import { Dialog } from "@/components/dialog";
 import { useToast } from "@/components/toast";
@@ -380,6 +380,9 @@ export default function PlanPage() {
   // prices, as the server computes it; a mismatch is refused, never charged.
   const upgradeAmount = switchTo ? (monthPrice(switchTo.id) ?? 0) - (monthPrice(currentPlan) ?? 0) : 0;
 
+  // The policy is priced in dollars, as the homepage shows it. A card billed in
+  // won says the won it will charge right under the dollar price.
+  const dollars = (amount: number) => formatPrice("USD", amount).replace(/\.00$/, "");
   const priceLabel = (plan: CatalogPlan) => {
     if (plan.status === "coming_soon")
       return {
@@ -441,6 +444,16 @@ export default function PlanPage() {
         strike: money(price.currency, net),
         sub: t("coupon.priceAfterCoupon", { price: money(price.currency, net), per }),
         chip: t("coupon.chip", { percent: String(coupon) }),
+      };
+    }
+    const policy = PLAN_PRICES[plan.id]?.[price.currency];
+    if (!pct && price.interval === "month" && policy?.sale === net) {
+      return {
+        big: dollars(PLAN_PRICES[plan.id].USD.sale),
+        per,
+        strike: dollars(PLAN_PRICES[plan.id].USD.list),
+        sub: price.currency === "KRW" ? t("plan.chargedWon", { amount: money("KRW", net) }) : sub,
+        chip: t("plan.listDiscount", { percent: String(LIST_DISCOUNT_PERCENT) }),
       };
     }
     return { big: money(price.currency, net), per, strike, sub };
@@ -744,12 +757,16 @@ export default function PlanPage() {
                 name="Business"
                 price={
                   <>
-                    <span className="whitespace-nowrap">
-                      <span className="text-2xl font-semibold tracking-tight tabular-nums">{lang === "ko" ? money("KRW", 129000) : money("USD", 129)}</span>
-                      <span className="ml-1 text-[13px] text-muted">{lang === "ko" ? "/ 유료 좌석·월" : "/ paid seat · mo"}</span>
-                    </span>
-                    <p className="mt-1 text-xs text-muted">
-                      {lang === "ko" ? "1인부터 · 부가세 별도" : "1 seat minimum · taxes extra"}
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <span className="text-sm text-muted line-through">{dollars(PLAN_PRICES.business.USD.list)}</span>
+                      <span className="whitespace-nowrap">
+                        <span className="text-2xl font-semibold tracking-tight tabular-nums">{dollars(PLAN_PRICES.business.USD.sale)}</span>
+                        <span className="ml-1 text-[13px] text-muted">{lang === "ko" ? "/ 편집자·월" : "/ editor · mo"}</span>
+                      </span>
+                    </div>
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted">
+                      <Badge tone="success">{t("plan.listDiscount", { percent: String(LIST_DISCOUNT_PERCENT) })}</Badge>
+                      {lang === "ko" ? `${money("KRW", PLAN_PRICES.business.KRW.sale)} + 부가세 결제` : "1 seat minimum · taxes extra"}
                     </p>
                   </>
                 }

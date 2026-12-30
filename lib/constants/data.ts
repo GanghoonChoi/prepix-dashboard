@@ -45,72 +45,81 @@ export const PLAN_COPY: Record<Lang, Record<string, PlanCopy>> = {
   en: {
     free: {
       desc: "14 days free from sign-up",
-      quota: { amount: "60 min", note: "Footage read during the trial, measured on the uploaded original" },
+      quota: { amount: "30 min", note: "Footage read during the trial, reference videos included" },
       includes: "Core features",
-      features: ["2 plan & rough-cut generations", "10 Agent chat edits", "Multicam support"],
+      features: ["1 project", "1 Agent edit", "Video analysis and export", "Watermark on exports"],
     },
     light: {
       desc: "For a creator just getting started",
-      quota: { amount: "180 min", per: "/ mo", note: "Footage read per month, measured on the uploaded original" },
+      quota: { amount: "180 min", per: "/ mo", note: "Footage read per month, reference videos included" },
       includes: "Everything in Free",
-      features: ["Unlimited plans & rough cuts", "Agent editing: a monthly allowance", "5 projects a month", "No watermark"],
+      features: ["5 projects a month", "No watermark"],
     },
     creator: {
       desc: "For the full-time solo creator shipping one or two a week",
-      quota: { amount: "300 min", per: "/ mo", note: "Footage read per month, measured on the uploaded original" },
+      quota: { amount: "300 min", per: "/ mo", note: "Footage read per month, reference videos included" },
       includes: "Everything in Light",
-      features: ["Agent editing: 3× Light", "Unlimited projects"],
+      features: ["10 projects a month"],
     },
     business: {
       desc: "For in-house content teams and agencies making more video, faster",
-      quota: { amount: "600 min", per: "/ paid seat · mo", note: "Source-analysis time pooled across the team" },
+      quota: { amount: "600 min", per: "/ editor · mo", note: "Pooled across the team, reference videos included" },
       includes: "Team plan",
       features: [
-        "3TB shared team storage",
-        "Source analysis and one plan included",
-        "Agent editing: 5× Light per seat",
-        "Owner, Admin and Editor each use a paid seat",
-        "Free Viewers up to the paid seat count",
-        "100GB storage packs: $5 plus tax, once or recurring",
+        "20 projects a month per editor",
+        "1TB of shared team storage per editor",
         "Co-editing and comments",
+        "Owner, Admin and Editor each use a paid seat",
+        "One free Viewer per paid seat",
       ],
     },
   },
   ko: {
     free: {
       desc: "가입 후 14일 동안 무료 체험",
-      quota: { amount: "60분", note: "체험 원본 처리량 (분석 요청한 원본 길이 기준)" },
+      quota: { amount: "30분", note: "체험 원본 영상 분량 (레퍼런스 영상 포함)" },
       includes: "핵심 기능",
-      features: ["기획안 및 러프컷 생성 2회", "Agent 채팅 편집 10회", "멀티앵글 지원"],
+      features: ["프로젝트 1개", "Agent 편집 1회", "영상 분석과 내보내기", "내보낸 영상에 워터마크 표시"],
     },
     light: {
       desc: "가볍게 시작하는 크리에이터",
-      quota: { amount: "180분", per: "/ 월", note: "월 원본 처리량 (분석 요청한 원본 길이 기준)" },
+      quota: { amount: "180분", per: "/ 월", note: "월 원본 영상 분량 (레퍼런스 영상 포함)" },
       includes: "Free의 모든 기능 포함",
-      features: ["원본마다 분석·기획안 1회 포함", "에이전트 편집 월 기본량", "프로젝트 월 5개", "워터마크 삭제"],
+      features: ["프로젝트 월 5개", "워터마크 없음"],
     },
     creator: {
       desc: "조연출 없이 주 1–2편을 만드는 1인 풀타임 크리에이터",
-      quota: { amount: "300분", per: "/ 월", note: "월 원본 처리량 (분석 요청한 원본 길이 기준)" },
+      quota: { amount: "300분", per: "/ 월", note: "월 원본 영상 분량 (레퍼런스 영상 포함)" },
       includes: "Light의 모든 기능 포함",
-      features: ["에이전트 편집 Light의 3배", "프로젝트 개수 무제한"],
+      features: ["프로젝트 월 10개"],
     },
     business: {
       desc: "더 많은 영상을 효율적으로 제작하고 싶은 사내 콘텐츠 제작팀과 에이전시",
-      quota: { amount: "600분", per: "/ 유료 좌석·월", note: "원본 분석 시간을 좌석 수만큼 합산해 팀이 함께 사용" },
+      quota: { amount: "600분", per: "/ 편집자·월", note: "편집자 수만큼 합산해 팀이 함께 사용 (레퍼런스 영상 포함)" },
       includes: "팀 전용 플랜",
       features: [
-        "팀 공용 3TB 저장공간",
-        "원본 분석·기획안 1회 포함",
-        "에이전트 편집 좌석당 Light의 5배",
-        "Owner·Admin·Editor 각각 유료 1석",
-        "유료 좌석 수만큼 Viewer 무료",
-        "100GB 추가 5,800원 + 부가세, 일회성·정기 동일",
-        "공동 편집 및 코멘트 기능",
+        "편집자당 프로젝트 월 20개",
+        "편집자당 1TB 팀 공용 클라우드",
+        "공동 편집과 코멘트",
+        "소유자·관리자·편집자 각각 유료 1석",
+        "유료 1석당 뷰어 1명 무료",
       ],
     },
   },
 };
+
+/**
+ * What each plan sells for and the list price it is 30% off (policy 2026-12-23;
+ * won = dollars × 1,350). `sale` for Light and Creator is a check, not a source:
+ * the backend catalog owns the price, and the struck list price is shown only
+ * beside the price it belongs to. Business is quoted here before a team exists.
+ */
+export const PLAN_PRICES: Record<string, Record<string, { sale: number; list: number }>> = {
+  light: { KRW: { sale: 60_750, list: 86_400 }, USD: { sale: 45, list: 64 } },
+  creator: { KRW: { sale: 87_750, list: 125_550 }, USD: { sale: 65, list: 93 } },
+  business: { KRW: { sale: 155_250, list: 221_400 }, USD: { sale: 115, list: 164 } },
+};
+export const LIST_DISCOUNT_PERCENT = 30;
 
 // Format a catalog price. KRW is zero-decimal (amount is whole won); other
 // currencies use the standard locale currency format.

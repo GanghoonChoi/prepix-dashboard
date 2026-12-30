@@ -21,6 +21,9 @@ export function TeamStorage({ workspaceId }: { workspaceId: string }) {
   useEffect(() => { if (api) void api.commerce().then(setCommerce).catch(e => setError(billingCode(e))); }, [api, billing?.renewal.revision]);
   if (!billing || !api || !scope || !commerce?.configured || !commerce.currentPeriod) return null;
   const { product, currentPeriod: period } = commerce;
+  // Storage comes with seats now (2026-12-23); only teams on older terms still buy packs.
+  const pack = product.storagePack;
+  if (!pack) return null;
   if (product.currency === "USD") return <SettingsSection title={c("팀 저장공간", "Team storage")} description={c("기본 3TB · 100GB 추가당 $5 + 세금", "3TB included · $5 plus tax per additional 100GB")}><a className="text-sm underline underline-offset-4" href={`/dashboard/workspaces/${workspaceId}/plan`}>{c("저장공간과 갱신 관리", "Manage storage and renewal")}</a></SettingsSection>;
   const renewal = billing.renewal;
   const ready = billing.methods.some(m => m.state === "active" && (!renewal.methodId || m.id === renewal.methodId));
@@ -68,7 +71,7 @@ export function TeamStorage({ workspaceId }: { workspaceId: string }) {
     } catch (e) { setError(billingCode(e)); } finally { setBusy(false); }
   };
   return <SettingsSection title={c("추가 저장공간", "Additional storage")} description={c("팀 공용 기본 3TB · 좌석 수와 무관", "3TB shared base storage, independent of seat count")}>
-    <p className="text-sm">{c(`100GB당 ${won(product.storagePack.supplyKrw)} · 부가세 별도`, `${won(product.storagePack.supplyKrw)} per 100GB · VAT extra`)}</p>
+    <p className="text-sm">{c(`100GB당 ${won(pack.supplyKrw)} · 부가세 별도`, `${won(pack.supplyKrw)} per 100GB · VAT extra`)}</p>
     <p className="mt-2 text-xs leading-5 text-muted">{c(`결제 즉시 적용 · ${kst(period.endsAt)} 직전까지 사용 · 중간 구매도 전액 청구. 일회성은 갱신일에 만료되고, 정기 추가는 같은 날 갱신됩니다.`, `Available immediately until ${kst(period.endsAt, "en")} KST (exclusive). Full price applies mid-period. One-time additions expire and recurring additions renew on the Business anniversary.`)}</p>
     <p className="mt-1 text-xs leading-5 text-muted">{c("단순 변심 환불은 제한됩니다. 결제 오류·미제공·법정 환불 예외는 환불 정책을 따릅니다. 100% 사용 시 새 업로드가 중단되며 자동 초과 과금은 없습니다.", "Change-of-mind refunds are restricted; payment errors, non-delivery and statutory exceptions follow the refund policy. Uploads stop at 100%, with no automatic overage charges.")}</p>
     {error && <BillingError code={error} />}
